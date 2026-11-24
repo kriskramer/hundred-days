@@ -1,0 +1,38 @@
+name: hundred_days
+description: "100 Days to Save the World - a mobile resource-management RPG."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/
+  fonts:
+    - family: Cinzel
+      fonts:
+        - asset: assets/fonts/Cinzel_400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Cinzel_600SemiBold.ttf
+          weight: 600
+    - family: CrimsonText
+      fonts:
+        - asset: assets/fonts/CrimsonText_400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/CrimsonText_400Regular_Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/CrimsonText_600SemiBold.ttf
+          weight: 600

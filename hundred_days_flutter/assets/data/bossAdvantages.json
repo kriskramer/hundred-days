@@ -1,0 +1,281 @@
+[
+  {
+    "bossLocationId": 32,
+    "hint": "The Warchief at Samson's Bridge fights with a whole camp behind him. Fight the camp first, or make sure it has a reason to stay home.",
+    "advantages": [
+      {
+        "id": "warchief_dain",
+        "label": "Dain knows the bridge signals",
+        "text": "Dain gives the old Qanisi bridge-call. The Warchief turns to answer it, and you are already moving.",
+        "conditions": {
+          "requiredCompanionId": "dain"
+        },
+        "stunRounds": 1
+      },
+      {
+        "id": "warchief_camp",
+        "label": "The camp Rex found",
+        "text": "You burned the camp Rex sniffed out. Nobody is coming when the drum sounds.",
+        "conditions": {
+          "requiredFlag": "rex_bandit_tip"
+        },
+        "noReinforcements": true
+      },
+      {
+        "id": "warchief_feared",
+        "label": "Your name arrives first",
+        "text": "His orcs have heard about you. They find other places to be.",
+        "conditions": {
+          "maxReputation": 30
+        },
+        "noReinforcements": true
+      },
+      {
+        "id": "warchief_loved",
+        "label": "Bowmen from Sdrakam",
+        "text": "A dozen Sdrakam bowmen step out of the trees behind you. \"Thought you could use a start.\"",
+        "conditions": {
+          "minReputation": 68
+        },
+        "hp": 0.82
+      }
+    ]
+  },
+  {
+    "bossLocationId": 65,
+    "hint": "Steel slides off the Lich of Vorishy. Silver bites, holy water bites harder, and there are people at Yichesny who know where he keeps himself.",
+    "advantages": [
+      {
+        "id": "lich_velma",
+        "label": "Velma reads the binding",
+        "text": "Velma opens the book and begins, calmly, to read him back to himself. The Lich's outline starts to fray.",
+        "conditions": {
+          "requiredCompanionId": "velma"
+        },
+        "resistance": 0.4,
+        "defense": 0.9
+      },
+      {
+        "id": "lich_lefty",
+        "label": "Lefty has the finger bone",
+        "text": "Lefty holds up a small yellow bone between his remaining fingers. \"Looking for this?\" The Lich screams.",
+        "conditions": {
+          "requiredCompanionId": "lefty_the_crook"
+        },
+        "hp": 0.82,
+        "attack": 0.93
+      },
+      {
+        "id": "lich_scarface",
+        "label": "Scarface took their money",
+        "text": "The Lich expects Scarface to deliver you. Scarface delivers you, knife first.",
+        "conditions": {
+          "requiredCompanionId": "scarface"
+        },
+        "stunRounds": 1
+      },
+      {
+        "id": "lich_coron",
+        "label": "Coron's charm",
+        "text": "Coron's charm grows hot against your chest, and the dark in the ruin leans away from it.",
+        "conditions": {
+          "requiredFlag": "coron_arc_complete"
+        },
+        "attack": 0.82
+      },
+      {
+        "id": "lich_bell",
+        "label": "The garrison bell",
+        "text": "You strike the old garrison crest. Somewhere under the stones a bell answers, and the Lich remembers being a man.",
+        "conditions": {
+          "requiredFlag": "saga_bell_1_done"
+        },
+        "stunRounds": 1
+      },
+      {
+        "id": "lich_emmy",
+        "label": "Emmy's smoke",
+        "text": "Emmy's rowan smoke rolls through the ruin. His curses arrive thinned.",
+        "conditions": {
+          "requiredCompanionId": "emmy"
+        },
+        "attack": 0.88
+      }
+    ]
+  },
+  {
+    "bossLocationId": 93,
+    "hint": "Everyone who faces the White Horseman watches the rider. The ones who lived watched the horse, or had help getting behind it.",
+    "advantages": [
+      {
+        "id": "horseman_ivan",
+        "label": "Ivan plants the pike",
+        "text": "Ivan plants something long and does not move. The charge breaks on him.",
+        "conditions": {
+          "requiredCompanionId": "ivan"
+        },
+        "attack": 0.86,
+        "stunRounds": 1
+      },
+      {
+        "id": "horseman_mira",
+        "label": "Mira gets behind it",
+        "text": "You do not see Mira go. The Horseman does not either.",
+        "conditions": {
+          "requiredCompanionId": "mira_thorn"
+        },
+        "stunRounds": 1,
+        "defense": 0.92
+      },
+      {
+        "id": "horseman_jenn",
+        "label": "Jenn sings against the cold",
+        "text": "Jenn starts the old call-and-response. The party answers, and the chill loses its hold.",
+        "conditions": {
+          "requiredCompanionId": "jenn"
+        },
+        "attack": 0.9,
+        "defense": 0.92
+      },
+      {
+        "id": "horseman_joe",
+        "label": "Joe picked the ground",
+        "text": "Joe has walked you round to soft earth. The horse sinks to the fetlock.",
+        "conditions": {
+          "requiredCompanionId": "joe"
+        },
+        "defense": 0.85
+      },
+      {
+        "id": "horseman_name",
+        "label": "The road-god's name",
+        "text": "You speak the name that quieted the marsh lights. The rider flickers like one of them.",
+        "conditions": {
+          "requiredFlag": "saga_lights_complete"
+        },
+        "resistance": 0.3
+      },
+      {
+        "id": "horseman_wells",
+        "label": "You boiled your water",
+        "text": "The wells east of here were poisoned to weaken travelers for him. You heeded Griselda, and your hands are steady.",
+        "conditions": {
+          "requiredFlag": "griselda_well_warning"
+        },
+        "attack": 0.9
+      },
+      {
+        "id": "horseman_dead",
+        "label": "The dead speak for you",
+        "text": "Faces stir in his wake, and some of them know you. He has trouble making them charge.",
+        "conditions": {
+          "minReputation": 75
+        },
+        "hp": 0.85
+      },
+      {
+        "id": "horseman_kin",
+        "label": "He takes you for his own",
+        "text": "The Horseman slows beside you and waits, patient, for you to fall in behind him with the rest. It is an easy mistake to make.",
+        "conditions": {
+          "maxReputation": 20
+        },
+        "stunRounds": 1,
+        "attack": 0.9
+      }
+    ]
+  },
+  {
+    "bossLocationId": 125,
+    "hint": "No army ever took Roachak's castle. A rat got in, once, and a stone-carrier got out.",
+    "advantages": [
+      {
+        "id": "roachak_ick",
+        "label": "Ick knows the walls",
+        "text": "Ick leads you along the line behind all the rooms. You step out of the wall at Roachak's back.",
+        "conditions": {
+          "requiredCompanionId": "ick_the_rat"
+        },
+        "stunRounds": 2
+      },
+      {
+        "id": "roachak_glubglub",
+        "label": "Glubglub moved a stone",
+        "text": "\"This one goes HERE,\" Glubglub announces, and the altar makes a noise like a kettle. Roachak's power gutters.",
+        "conditions": {
+          "requiredCompanionId": "glubglub_the_goblin"
+        },
+        "hp": 0.8
+      },
+      {
+        "id": "roachak_velma",
+        "label": "His teacher has come",
+        "text": "\"You never asked who was behind the door,\" says Velma. For a moment Roachak is nineteen and has not done the reading.",
+        "conditions": {
+          "requiredCompanionId": "velma"
+        },
+        "resistance": 0.2,
+        "attack": 0.88
+      },
+      {
+        "id": "roachak_brannik",
+        "label": "He is not afraid",
+        "text": "Brannik was right. Roachak is not afraid of you, so he does not guard.",
+        "conditions": {},
+        "requiredMet": "branniks_tent",
+        "defense": 0.8
+      },
+      {
+        "id": "roachak_hero",
+        "label": "They came after all",
+        "text": "Torches on the road behind you. Kita, Ualla, Nabis. Not an army. Only everyone you stopped for.",
+        "conditions": {
+          "minReputation": 80
+        },
+        "attack": 0.86,
+        "hp": 0.92
+      },
+      {
+        "id": "roachak_villain",
+        "label": "He offers you a place",
+        "text": "\"You, at least, I understand,\" says Roachak, and comes down the steps with his hand held out. You let him get close.",
+        "conditions": {
+          "maxReputation": 20
+        },
+        "stunRounds": 2,
+        "defense": 0.9
+      },
+      {
+        "id": "roachak_sylas",
+        "label": "Sylas's relic",
+        "text": "The garrison relic you split with Sylas drinks the first of Roachak's spells and cracks in half.",
+        "conditions": {
+          "requiredFlag": "sylas_partner"
+        },
+        "attack": 0.9
+      },
+      {
+        "id": "roachak_dain",
+        "label": "Dain finishes the walk",
+        "text": "Dain has come further down this road than any of his people. He intends to come back.",
+        "conditions": {
+          "requiredFlag": "dain_quest_complete",
+          "requiredCompanionId": "dain"
+        },
+        "hp": 0.9
+      },
+      {
+        "id": "roachak_nobody",
+        "label": "Nobody told him about you",
+        "text": "Roachak has been told of heroes, and of monsters. Nobody thought to mention you. He is still looking for someone more important when you reach the steps.",
+        "conditions": {
+          "minReputation": 35,
+          "maxReputation": 65
+        },
+        "attack": 0.86,
+        "defense": 0.88,
+        "stunRounds": 1
+      }
+    ]
+  }
+]

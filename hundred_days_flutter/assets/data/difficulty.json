@@ -1,0 +1,54 @@
+[
+  {
+    "tier": 0,
+    "name": "The East Road",
+    "description": "The journey as it was meant to be walked. Hard, and fair."
+  },
+  {
+    "tier": 1,
+    "name": "The Hard Road",
+    "description": "Foes hit harder and last longer. Merchants know what you are worth.",
+    "enemyHp": 1.1,
+    "enemyAttack": 1.05,
+    "shopPrice": 1.15,
+    "startGold": -5
+  },
+  {
+    "tier": 2,
+    "name": "The Broken Road",
+    "description": "Thin supplies, bold ambushers, and wounds that close slowly.",
+    "enemyHp": 1.2,
+    "enemyAttack": 1.1,
+    "shopPrice": 1.25,
+    "aggro": 1.2,
+    "startFood": -2,
+    "startGold": -10,
+    "dailyRegen": 1
+  },
+  {
+    "tier": 3,
+    "name": "The Black Road",
+    "description": "Every mile costs more. Nothing heals on its own.",
+    "enemyHp": 1.3,
+    "enemyAttack": 1.16,
+    "shopPrice": 1.4,
+    "aggro": 1.35,
+    "foodCost": 1.1,
+    "startFood": -3,
+    "startGold": -15,
+    "dailyRegen": 0
+  },
+  {
+    "tier": 4,
+    "name": "Roachak's Road",
+    "description": "He knows you now. He has had time to prepare.",
+    "enemyHp": 1.42,
+    "enemyAttack": 1.22,
+    "shopPrice": 1.5,
+    "aggro": 1.5,
+    "foodCost": 1.2,
+    "startFood": -4,
+    "startGold": -20,
+    "dailyRegen": 0
+  }
+]

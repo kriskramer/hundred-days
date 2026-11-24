@@ -34,7 +34,7 @@ diagram, state model, combat/dialogue/event/item system descriptions, and UI lay
 - src/data/config.json          — XP thresholds, starting resources, level-up choices
 - src/data/items.json           — all item definitions (stealable, combatUsesPerBattle, etc.)
 - src/data/enemies.json         — all enemy + boss definitions with bossLoot
-- src/data/companions.json      — all 11 companion definitions
+- src/data/companions.json      — all 12 companion definitions
 - src/data/locations.json       — 125 locations with mob tables and boss flags
 - src/data/events.json          — all game event definitions
 - src/data/dialogues.json       — all dialogue trees (frozen IDs, see ID_POLICY.md)
@@ -81,12 +81,35 @@ Screens use StyleSheet.create (not NativeWind classes) for precise layout.
 All text uses fontFamily from the above — never system fonts.
 
 ## Save system
-Schema version: 9
+Schema version: 14
 Auto-saves after every turn in TurnEngine.cleanup()
 Also saves after every inventory mutation in InventoryScreen
-Migration ladder handles v0–v9 — add new migrations at the bottom of
+Migration ladder handles v0–v14 — add new migrations at the bottom of
 SaveEngine.migrate() and bump SCHEMA_VERSION in GameState.ts
 
 ## Running locally
 npx expo start
 Requires: @expo-google-fonts/cinzel and @expo-google-fonts/crimson-text installed
+
+## Model delegation (cost rule)
+Keep the main model for design, production code, and judgement calls. Delegate:
+- Reading docs / summarising logs / broad code search -> `researcher` agent (haiku)
+- Writing or updating docs, READMEs, changelogs, comments -> `doc-writer` agent (haiku)
+- Running tests/analyzers and writing or porting tests -> `tester` agent (sonnet)
+If a named agent is unavailable, use a general-purpose agent with `model: haiku`
+(docs, search) or `model: sonnet` (tests). Give each agent the exact files and facts,
+and spot-check its claims against the code before relying on or repeating them.
+Trivial edits (a line or two) and a single quick test run can be done inline.
+
+## Flutter port
+Location: `hundred_days_flutter/` (the Expo app above is the legacy reference).
+Commands (inside `hundred_days_flutter/`): `flutter pub get`, `flutter run`, `flutter test`, `flutter analyze`, `flutter build web --release`.
+Key files:
+- lib/engine/turn_engine.dart, combat_engine.dart, models.dart, rules.dart
+- lib/data/game_data.dart (JSON loader; data in assets/data/)
+- lib/state/game_controller.dart (ChangeNotifier; single source of truth for UI)
+- lib/ui/screens/* (title, shell, road, combat, dialogue, inventory, map, town, sheets)
+Content: `hundred_days_flutter/assets/data/` is the live content source. `src/data/` is the legacy Expo data; Flutter content changes go in `assets/data/`.
+Tool: `dart run tool/boss_sim.dart [difficultyTier]` (inside `hundred_days_flutter/`) prints win rates against each boss for several kits. Run it after changing boss, companion or item numbers.
+Docs: docs/game/README.md (index), GAME_DESIGN.md (rules), FLOWS.md (flows), GAPS.md (fixes and proposals), catalog/ (generated from src/data).
+Rules: content IDs are frozen. All RNG goes through TurnEngine.random.
