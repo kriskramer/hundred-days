@@ -92,14 +92,21 @@ npx expo start
 Requires: @expo-google-fonts/cinzel and @expo-google-fonts/crimson-text installed
 
 ## Model delegation (cost rule)
-Keep the main model for design, production code, and judgement calls. Delegate:
+Keep the main model for design, production code, and judgement calls (including
+deciding what a test failure or a balance number means). Delegate:
 - Reading docs / summarising logs / broad code search -> `researcher` agent (haiku)
 - Writing or updating docs, READMEs, changelogs, comments -> `doc-writer` agent (haiku)
-- Running tests/analyzers and writing or porting tests -> `tester` agent (sonnet)
+- Running tests, analyzers and builds; writing or porting tests -> `tester` agent (sonnet)
+- Running balance simulations (`tool/learn_sim.dart`, `tool/boss_sim.dart`,
+  `tool/run_sim.dart`) and reporting the win rates, boss reach/beat rates and run
+  endings -> `tester` agent (sonnet). Give it the exact commands and arguments; at most
+  3 sims at once (more runs out of memory). The main model picks what to simulate and
+  interprets the results.
 If a named agent is unavailable, use a general-purpose agent with `model: haiku`
-(docs, search) or `model: sonnet` (tests). Give each agent the exact files and facts,
-and spot-check its claims against the code before relying on or repeating them.
-Trivial edits (a line or two) and a single quick test run can be done inline.
+(docs, search) or `model: sonnet` (tests, builds, sims). Give each agent the exact files,
+commands and facts, and spot-check its claims against the code or output before relying
+on or repeating them. Only trivial edits (a line or two) and a single `flutter analyze`
+check after your own edit stay inline; full test suites, builds and sims are delegated.
 
 ## Flutter port
 Location: `hundred_days_flutter/` (the Expo app above is the legacy reference).

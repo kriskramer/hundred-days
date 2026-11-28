@@ -3,6 +3,7 @@
 - [GAME_DESIGN.md](GAME_DESIGN.md): rules, numbers and open questions.
 - [FLOWS.md](FLOWS.md): app flow, turn lifecycle, actions, combat, dialogue, quests, saves.
 - [GAPS.md](GAPS.md): gaps fixed in the Flutter port, and proposals that need the owner's decision.
+- [PLAN_BRANCH_ROUTES.md](PLAN_BRANCH_ROUTES.md): plan for branch routes and caves (late split, side routes, caves), proposal P-29.
 - [catalog/](catalog/README.md): generated content catalogs (items, enemies, companions, dialogues, events, locations, shops, world).
 
 ## Flutter build differences
