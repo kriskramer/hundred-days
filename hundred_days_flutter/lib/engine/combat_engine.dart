@@ -115,8 +115,9 @@ class EnemyCombatant extends Combatant {
   }) : resistance = resistance ?? def.physicalResistance,
        super(name: def.name, maxHp: hp, speed: def.baseSpeed.toDouble());
 
-  factory EnemyCombatant.scaled(EnemyDefinition def, int locationId, [DifficultyTier? tier]) {
-    final scale = 1 + math.max(0, (locationId - def.minLocationId) / 10) * (def.scaleFactor - 1);
+  /// [position] is the road position (see `Rules.position`).
+  factory EnemyCombatant.scaled(EnemyDefinition def, num position, [DifficultyTier? tier]) {
+    final scale = 1 + math.max(0, (position - def.minLocationId) / 10) * (def.scaleFactor - 1);
     return EnemyCombatant._(
       def,
       hp: ((def.baseHP * scale).floor() * (tier?.enemyHp ?? 1)).floor(),
@@ -188,12 +189,13 @@ class HealCompanion extends HealTarget {
 abstract final class Encounters {
   static List<EnemyCombatant> build(GameState g, GameEvent? event, double Function() rng) {
     final data = GameData.instance;
-    final loc = g.locationId;
+    final loc = Rules.here(g);
+    final pos = Rules.position(g);
     final tier = Rules.tier(g);
     List<EnemyCombatant> named(Iterable<String> ids) => [
       for (final id in ids.take(3))
         if (data.enemyByIdOrName(id) case final EnemyDefinition def)
-          EnemyCombatant.scaled(def, loc, tier),
+          EnemyCombatant.scaled(def, pos, tier),
     ];
 
     if (event?.isBoss ?? Rules.bossNearby(g)) {
@@ -211,19 +213,19 @@ abstract final class Encounters {
     }
     if (event != null && event.tags.contains('companion_quest_boss')) {
       final def = data.enemy(g.pendingQuestCombat?.step?.enemyId ?? '');
-      if (def != null) return [EnemyCombatant.scaled(def, loc, tier)];
+      if (def != null) return [EnemyCombatant.scaled(def, pos, tier)];
     }
     for (final tag in event?.tags ?? const <String>[]) {
       if (tag.startsWith('spawn:')) {
         final def = data.enemyByIdOrName(tag.substring(6));
-        if (def != null) return [EnemyCombatant.scaled(def, loc, tier)];
+        if (def != null) return [EnemyCombatant.scaled(def, pos, tier)];
       }
     }
     final elite = g.runLayout.eliteAt(loc);
     final eliteHere = elite != null && !g.clearedLocations.contains(loc);
     if (eliteHere && (event == null || event.tags.contains('location_ambush'))) {
       final def = data.enemyByIdOrName(elite.enemyType);
-      if (def != null) return [EnemyCombatant.scaled(def, loc, tier)];
+      if (def != null) return [EnemyCombatant.scaled(def, pos, tier)];
     }
     if (event != null && event.tags.contains('bandit')) return named(['bandits']);
     if (event != null && event.tags.contains('wolves')) return named(['wolves']);
@@ -279,7 +281,7 @@ class CombatEngine {
     // A foe caught off guard cannot also surprise you.
     surpriseRound = random() < surpriseChance && !enemies.every((e) => e.effect('stunned') != null);
     if (enemies.any((e) => e.def.isBoss)) {
-      for (final a in Rules.advantagesAgainst(game, game.locationId)) {
+      for (final a in Rules.advantagesAgainst(game, Rules.here(game))) {
         _log('', ActorKind.system, a.text, LogKind.system);
       }
     }
@@ -775,7 +777,7 @@ class CombatEngine {
         final called = _packCalls[e.def.id] ?? 0;
         if (spawn != null && e.canCallPack && called < e.def.packCallSpawnMax) {
           _packCalls[e.def.id] = called + 1;
-          enemies.add(EnemyCombatant.scaled(spawn, game.locationId, Rules.tier(game)));
+          enemies.add(EnemyCombatant.scaled(spawn, Rules.position(game), Rules.tier(game)));
           note('calls for backup! ${spawn.name} joins the fight!');
         } else {
           note('calls for backup, but none comes.');

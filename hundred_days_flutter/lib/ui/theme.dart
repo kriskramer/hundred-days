@@ -15,6 +15,8 @@ abstract final class AppColors {
   static const goldLight = Color(0xFFD4A017);
   static const mist = Color(0xFF6B7C6E);
   static const mistLight = Color(0xFFA0B8AA);
+  /// Darker mist for secondary text drawn over a backdrop image.
+  static const mistDark = Color(0xFF3F4D43);
   static const green = Color(0xFF4A8A5A);
   static const greenDeep = Color(0xFF3D6B4A);
   static const danger = Color(0xFFFF8080);

@@ -14,6 +14,22 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import 'sheets.dart';
 
+/// Faded scenery behind the road text, keyed by location id. Each entry picks
+/// which part of the (wide) image shows, so neighbouring stops reuse one image
+/// without looking identical.
+const _locationBackdrops = <int, (String, Alignment)>{
+  1: ('assets/images/backgrounds/market_street.png', Alignment.centerRight),
+  2: ('assets/images/backgrounds/market_street.png', Alignment.center),
+  3: ('assets/images/backgrounds/oak_hills_camp.png', Alignment.center),
+  4: ('assets/images/backgrounds/farm_village.png', Alignment.center),
+  5: ('assets/images/backgrounds/pasture_tavern.png', Alignment.centerLeft),
+  6: ('assets/images/backgrounds/pasture_tavern.png', Alignment.centerRight),
+  7: ('assets/images/backgrounds/cornfield_milemarker.png', Alignment.centerRight),
+  8: ('assets/images/backgrounds/cornfield_milemarker.png', Alignment.centerLeft),
+  9: ('assets/images/backgrounds/hilltop_city.png', Alignment.centerRight),
+  10: ('assets/images/backgrounds/hilltop_city.png', Alignment.centerLeft),
+};
+
 enum _Seg { previous, arrival, details, text, random, travel, cue, acted }
 
 class _Segment {
@@ -223,53 +239,75 @@ class _RoadScreenState extends State<RoadScreen> {
               ),
             ),
           Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: _typing ? _skip : null,
-              child: SingleChildScrollView(
-                controller: _scroll,
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = 0; i < _segments.length && i <= _revealed; i++)
-                      _segmentView(_segments[i], i),
-                    if (boss || danger || npcs.isNotEmpty) _badges(boss, danger, npcs.isNotEmpty),
-                    const SizedBox(height: 16),
-                    if (npcs.isNotEmpty && !boss) ...[
-                      const SectionHeader('Travelers', sub: 'Talk, or take your chances'),
-                      TileGrid([
-                        for (final n in npcs)
-                          ActionTile(
-                            label: n.name,
-                            sub: n.canSteal ? 'Talk · Steal' : 'Talk',
-                            background: const Color(0xFFD8EEF9),
-                            border: const Color(0xFF7BAFCC),
-                            foreground: AppColors.ink,
-                            enabled: !c.actionsLocked,
-                            onTap: () => c.talkTo(n),
-                          ),
-                      ]),
-                      const SizedBox(height: 8),
-                    ],
-                    const SectionHeader('Actions', sub: 'Choose wisely'),
-                    TileGrid(_actions(context, danger, boss)),
-                    if (g.companions.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      const SectionHeader('Companions', sub: 'Tap to talk · hold for details'),
-                      SizedBox(
-                        height: 96,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: g.companions.length,
-                          separatorBuilder: (_, _) => const SizedBox(width: 12),
-                          itemBuilder: (_, i) => _companion(context, g.companions[i]),
-                        ),
+            child: Stack(
+              children: [
+                if (_locationBackdrops[g.locationId] case (final path, final align))
+                  Positioned.fill(
+                    key: ValueKey('backdrop-${g.locationId}'),
+                    child: IgnorePointer(
+                      child: Opacity(
+                        opacity: 0.22,
+                        child: Image.asset(path, fit: BoxFit.cover, alignment: align),
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
+                GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: _typing ? _skip : null,
+                  child: SingleChildScrollView(
+                    controller: _scroll,
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var i = 0; i < _segments.length && i <= _revealed; i++)
+                          _segmentView(_segments[i], i),
+                        if (boss || danger || npcs.isNotEmpty) _badges(boss, danger, npcs.isNotEmpty),
+                        const SizedBox(height: 16),
+                        if (npcs.isNotEmpty && !boss) ...[
+                          const SectionHeader(
+                            'Travelers',
+                            sub: 'Talk, or take your chances',
+                            labelColor: AppColors.mistDark,
+                          ),
+                          TileGrid([
+                            for (final n in npcs)
+                              ActionTile(
+                                label: n.name,
+                                sub: n.canSteal ? 'Talk · Steal' : 'Talk',
+                                background: const Color(0xFFD8EEF9),
+                                border: const Color(0xFF7BAFCC),
+                                foreground: AppColors.ink,
+                                enabled: !c.actionsLocked,
+                                onTap: () => c.talkTo(n),
+                              ),
+                          ]),
+                          const SizedBox(height: 8),
+                        ],
+                        const SectionHeader('Actions', sub: 'Choose wisely', labelColor: AppColors.mistDark),
+                        TileGrid(_actions(context, danger, boss)),
+                        if (g.companions.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          const SectionHeader(
+                        'Companions',
+                        sub: 'Tap to talk · hold for details',
+                        labelColor: AppColors.mistDark,
+                      ),
+                          SizedBox(
+                            height: 96,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: g.companions.length,
+                              separatorBuilder: (_, _) => const SizedBox(width: 12),
+                              itemBuilder: (_, i) => _companion(context, g.companions[i]),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
@@ -286,8 +324,8 @@ class _RoadScreenState extends State<RoadScreen> {
     };
     final style = switch (s.kind) {
       _Seg.arrival => AppText.display(17, bold: true, height: 1.35),
-      _Seg.details => AppText.body(14, color: AppColors.mist),
-      _Seg.previous => AppText.body(14, color: AppColors.mist, italic: true),
+      _Seg.details => AppText.body(14, color: AppColors.mistDark),
+      _Seg.previous => AppText.body(14, color: AppColors.mistDark, italic: true),
       _Seg.travel => AppText.body(15),
       _ => AppText.body(15, color: AppColors.inkLight, italic: true),
     };
@@ -313,7 +351,7 @@ class _RoadScreenState extends State<RoadScreen> {
                 style: AppText.display(
                   10,
                   bold: true,
-                  color: s.kind == _Seg.previous ? AppColors.mist : AppColors.blood,
+                  color: s.kind == _Seg.previous ? AppColors.mistDark : AppColors.blood,
                 ),
               ),
             ),

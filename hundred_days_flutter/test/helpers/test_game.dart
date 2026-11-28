@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:hundred_days/data/game_data.dart';
@@ -133,3 +134,22 @@ Map<String, dynamic> choice(
   'outcome': outcome,
   if (conditions != null) 'conditions': conditions,
 };
+
+/// Loads the real content plus the test-only branches and their locations in
+/// `test/fixtures/branches.json`. Use it in a test file of its own: the data
+/// is a per-isolate singleton.
+Future<GameData> loadDataWithBranches() async {
+  final fixture = jsonDecode(await File('test/fixtures/branches.json').readAsString()) as Map;
+  return GameData.load((p) async {
+    final raw = await File(p).readAsString();
+    if (p.endsWith('/branches.json')) return jsonEncode({'branches': fixture['branches']});
+    if (p.endsWith('/locations.json')) {
+      final data = jsonDecode(raw) as Map;
+      return jsonEncode({
+        ...data,
+        'locations': [...data['locations'] as List, ...fixture['locations'] as List],
+      });
+    }
+    return raw;
+  });
+}

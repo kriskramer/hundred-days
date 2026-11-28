@@ -288,6 +288,54 @@ void main() {
       expect(_snap(s.loadRun().state!), _snap(g));
     });
 
+    test('a written save carries schema version 2', () async {
+      final s = await engine();
+      await s.saveRun(newGame(5));
+      final p = await SharedPreferences.getInstance();
+      final j = jsonDecode(p.getString('active_run')!) as Map<String, dynamic>;
+      expect(SaveEngine.schemaVersion, 2);
+      expect(j['schemaVersion'], 2);
+    });
+
+    group('v1 migration', () {
+      Future<GameState?> loadV1(int loc) async {
+        final s = await engine();
+        final g = newGame(5)..locationId = loc;
+        await s.saveRun(g);
+        final p = await SharedPreferences.getInstance();
+        final j = jsonDecode(p.getString('active_run')!) as Map<String, dynamic>;
+        j['schemaVersion'] = 1;
+        final st = j['gameState'] as Map<String, dynamic>
+          ..remove('branchId')
+          ..remove('branchStep');
+        (st['runLayout'] as Map<String, dynamic>).remove('activeBranchIds');
+        await p.setString('active_run', jsonEncode(j));
+        return s.loadRun().state;
+      }
+
+      test('a v1 save past the late fork gets the High Road flag', () async {
+        final g = await loadV1(100);
+        expect(g, isNotNull);
+        expect(g!.storyFlags, contains('route_high_road'));
+        expect(g.branchId, isNull);
+        expect(g.branchStep, 0);
+        expect(g.locationId, 100);
+      });
+
+      test('a v1 save earlier in the road gets no route flag', () async {
+        final g = await loadV1(50);
+        expect(g, isNotNull);
+        expect(g!.storyFlags, isNot(contains('route_high_road')));
+        expect(g.branchId, isNull);
+        expect(g.branchStep, 0);
+      });
+
+      test('a v1 save exactly at the fork gets no route flag', () async {
+        final g = await loadV1(94);
+        expect(g!.storyFlags, isNot(contains('route_high_road')));
+      });
+    });
+
     test('settings round-trip and tolerate corruption', () async {
       final s = await engine();
       expect(s.settings, isA<AppSettings>());

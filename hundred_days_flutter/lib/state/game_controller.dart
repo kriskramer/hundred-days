@@ -274,7 +274,7 @@ class GameController extends ChangeNotifier {
     final local = Dialogues.forLocation(game);
     if (local != null) add(local.id);
     for (final slot in game.runLayout.npcSlots) {
-      if (slot.locationId != game.locationId) continue;
+      if (slot.locationId != Rules.here(game)) continue;
       if (Narrative.canShowNpcSlot(game, slot)) add(slot.dialogueId);
     }
     for (final quest in Quests.allHere(game)) {

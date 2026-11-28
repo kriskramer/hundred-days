@@ -17,8 +17,13 @@ abstract final class Quests {
   /// Quests whose current step can be played at the player's location.
   static List<ActiveQuest> allHere(GameState g) => [
     for (final q in g.quests)
-      if (q.isActive && (q.step?.coversLocation(g.locationId) ?? false)) q,
+      if (playableHere(g, q)) q,
   ];
+
+  /// Steps open by road position, on any route that passes their range, but
+  /// not inside a delve: a cave is not the road.
+  static bool playableHere(GameState g, ActiveQuest q) =>
+      q.isActive && !Rules.inDelve(g) && (q.step?.coversLocation(Rules.position(g)) ?? false);
 
   static ActiveQuest? here(GameState g) => allHere(g).firstOrNull;
 
@@ -48,7 +53,7 @@ abstract final class Quests {
     // Only offer quests whose first window has not already closed.
     final variants = GameData.instance
         .questVariantsFor(companionId)
-        .where((v) => v.openAt(g.locationId))
+        .where((v) => v.openAt(Rules.position(g)))
         .toList();
     if (variants.isEmpty) return;
     final roll = nextMulberry32(g.rngState ^ imul32(companionId.length, 0x9e3779b1)).value;
@@ -86,7 +91,8 @@ abstract final class Quests {
     g.quests.removeWhere((q) => q.companionId == companionId && q.isActive);
   }
 
-  static List<String> checkDeadlines(GameState g, int previous, int current) {
+  /// [previous] and [current] are road positions.
+  static List<String> checkDeadlines(GameState g, num previous, num current) {
     if (current <= previous) return const [];
     final out = <String>[];
     for (final q in [...g.quests]) {
@@ -107,7 +113,7 @@ abstract final class Quests {
   static void applyNeglect(GameState g) {
     for (final q in g.quests) {
       final step = q.step;
-      if (!q.isActive || step == null || g.locationId <= step.locationId) continue;
+      if (!q.isActive || step == null || Rules.position(g) <= step.locationId) continue;
       g.companionById(q.companionId)?.changeLoyalty(-1);
     }
   }

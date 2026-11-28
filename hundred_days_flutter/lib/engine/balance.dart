@@ -5,6 +5,11 @@ abstract final class GameBalance {
   static const double shortcutFoodCost = 2.0;
   static const int maxLocationsPerTurn = 3;
 
+  // Branch routes (PLAN_BRANCH_ROUTES section 2): a forced march on a `hard` route.
+  static const double branchForcedMarchFood = 2.5;
+  static const int branchForcedMarchFatigue = 2;
+  static const double branchForcedMarchMoraleMult = 1.5;
+
   static const double critChance = 0.10;
   static const double critMultiplier = 1.75;
   static const double damageVarianceMin = 0.80;

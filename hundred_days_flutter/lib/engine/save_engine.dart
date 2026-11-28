@@ -26,7 +26,7 @@ class SaveEngine {
   SaveEngine(this._prefs);
   final SharedPreferences _prefs;
 
-  static const schemaVersion = 1;
+  static const schemaVersion = 2;
   static const _active = 'active_run';
   static const _backup = 'active_run_backup';
   static const _history = 'run_history';
@@ -88,6 +88,7 @@ class SaveEngine {
       if (state == null) return null;
       final g = GameState.fromJson(state, GameData.instance);
       if (g.dayNumber < 1 || g.locationId < 1 || g.locationId > 125) return null;
+      _checkBranch(g);
       return g;
     } catch (e) {
       debugPrint('[SaveEngine] unreadable save: $e');
@@ -97,7 +98,35 @@ class SaveEngine {
 
   Json? _migrate(int version, Json state) {
     if (version > schemaVersion) return null; // Saved by a newer app.
+    if (version < 2) {
+      // v2 adds branch routes. A run already past the late split took the
+      // High Road, the only road there was.
+      state['branchId'] = null;
+      state['branchStep'] = 0;
+      final loc = (state['locationId'] as num?)?.toInt() ?? 1;
+      if (loc > lateSplitFork) {
+        state['storyFlags'] = [...(state['storyFlags'] as List? ?? const []), 'route_high_road'];
+      }
+    }
     return state;
+  }
+
+  /// The late split's fork (PLAN_BRANCH_ROUTES section 3).
+  static const lateSplitFork = 94;
+
+  /// A save on a branch this version doesn't know goes back to the fork.
+  static void _checkBranch(GameState g) {
+    final id = g.branchId;
+    if (id == null) {
+      g.branchStep = 0;
+      return;
+    }
+    final b = GameData.instance.branch(id);
+    if (b == null || b.forkAt != g.locationId || g.branchStep < 1 || g.branchStep > b.length) {
+      g
+        ..branchId = null
+        ..branchStep = 0;
+    }
   }
 
   Future<void> clearRun() => _enqueue(() async {

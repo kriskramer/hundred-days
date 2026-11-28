@@ -42,6 +42,72 @@ abstract final class Rules {
 
   static DifficultyTier tier(GameState g) => GameData.instance.difficulty(g.difficulty);
 
+  // ── Place and progress (branches) ──
+
+  /// The branch being travelled, or null on the main road.
+  static Branch? branch(GameState g) {
+    final id = g.branchId;
+    return id == null ? null : GameData.instance.branch(id);
+  }
+
+  static bool onBranch(GameState g) => branch(g) != null;
+
+  /// Inside a cave that comes back out where it went in.
+  static bool inDelve(GameState g) => branch(g)?.isDelve ?? false;
+
+  /// The location the party stands on. Everything tied to a place uses it:
+  /// mobs, towns, shops, inns, recruits, location text, forage and events.
+  static int here(GameState g) {
+    final b = branch(g);
+    if (b == null) return g.locationId;
+    return b.locations[(g.branchStep - 1).clamp(0, b.length - 1)];
+  }
+
+  /// Road position. On a branch it runs between the fork and the rejoin; a
+  /// delve stays at its mouth. Everything that measures progress uses it.
+  static double position(GameState g) {
+    final b = branch(g);
+    if (b == null) return g.locationId.toDouble();
+    if (b.isDelve) return b.forkAt.toDouble();
+    return b.forkAt + (b.rejoinAt - b.forkAt) * g.branchStep / (b.length + 1);
+  }
+
+  /// Moves left to reach the final location.
+  static int locationsToEnd(GameState g) {
+    final b = branch(g);
+    if (b == null) return GameBalance.finalLocation - g.locationId;
+    return (b.length - g.branchStep + 1) + (GameBalance.finalLocation - b.rejoinAt);
+  }
+
+  /// Region by road position (branch locations are not in any region's range).
+  static Region region(GameState g) => GameData.instance.region(position(g).floor());
+
+  /// Branches that can be entered from where the party stands.
+  static List<Branch> branchesHere(GameState g) {
+    if (onBranch(g)) return const [];
+    return [
+      for (final b in GameData.instance.branches)
+        if (b.forkAt == g.locationId &&
+            (b.kind == BranchKind.split || g.runLayout.activeBranchIds.contains(b.id)))
+          b,
+    ];
+  }
+
+  /// The march rule for the next move.
+  static MarchRule marchRule(GameState g) {
+    final b = branch(g);
+    if (b != null) return b.march;
+    for (final s in GameData.instance.branches) {
+      if (s.kind == BranchKind.split &&
+          s.mainRoadMarch != MarchRule.normal &&
+          g.locationId >= s.forkAt &&
+          g.locationId < s.rejoinAt) {
+        return s.mainRoadMarch;
+      }
+    }
+    return MarchRule.normal;
+  }
+
   /// What past victories add to a new run's start, as text for the title screen.
   static String? legacyText(MetaProgress meta) {
     final wins = math.min(meta.victoriesCount, GameBalance.legacyMaxWins);
@@ -70,7 +136,7 @@ abstract final class Rules {
 
   // ── Theft ──
 
-  static bool onHighwaymenRoad(GameState g) => g.locationId <= GameBalance.highwaymenRoadEnd;
+  static bool onHighwaymenRoad(GameState g) => position(g) <= GameBalance.highwaymenRoadEnd;
 
   /// Chance the Highwaymen ride down a disreputable player on a travel day.
   static double highwaymenPatrolChance(GameState g) {
@@ -138,9 +204,11 @@ abstract final class Rules {
   static bool knowsShortcut(GameState g, PathShortcut s) =>
       effectivePerception(g) >= s.perceptionThreshold || g.revealedRumorIds.contains(s.rumorId);
 
-  static List<PathShortcut> shortcutsHere(GameState g) => g.runLayout.activeShortcuts
-      .where((s) => s.from == g.locationId && knowsShortcut(g, s))
-      .toList();
+  static List<PathShortcut> shortcutsHere(GameState g) => onBranch(g)
+      ? const []
+      : g.runLayout.activeShortcuts
+            .where((s) => s.from == g.locationId && knowsShortcut(g, s))
+            .toList();
 
   // ── Travel ──
 
@@ -159,8 +227,11 @@ abstract final class Rules {
         (1 - Inventory.bonuses(g).foodCostReduction);
   }
 
-  static bool canForceMarch(GameState g) =>
-      g.food >= GameBalance.forcedMarchFoodMultiplier && !isExhausted(g);
+  static bool canForceMarch(GameState g) => switch (marchRule(g)) {
+    MarchRule.none => false,
+    MarchRule.hard => g.food >= GameBalance.branchForcedMarchFood && !isExhausted(g),
+    MarchRule.normal => g.food >= GameBalance.forcedMarchFoodMultiplier && !isExhausted(g),
+  };
 
   static double moveFoodCost(GameState g, {bool forcedMarch = false, bool shortcut = false}) {
     final double base;
@@ -169,7 +240,10 @@ abstract final class Rules {
     } else if (effectiveWeather(g) == WeatherType.severe) {
       base = GameBalance.baseFoodCostPerMove;
     } else if (forcedMarch && canForceMarch(g)) {
-      base = GameBalance.forcedMarchFoodMultiplier + Inventory.bonuses(g).forcedMarchCostReduction;
+      final march = marchRule(g) == MarchRule.hard
+          ? GameBalance.branchForcedMarchFood
+          : GameBalance.forcedMarchFoodMultiplier;
+      base = march + Inventory.bonuses(g).forcedMarchCostReduction;
     } else {
       base = GameBalance.baseFoodCostPerMove;
     }
@@ -179,13 +253,14 @@ abstract final class Rules {
   static bool isDreadActive(GameState g) {
     if (g.dayNumber < GameBalance.dreadTriggerDay) return false;
     final daysLeft = GameBalance.totalDays - g.dayNumber;
-    final locationsLeft = GameBalance.finalLocation - g.locationId;
+    final locationsLeft = locationsToEnd(g);
     return daysLeft > 0 && locationsLeft / daysLeft > GameBalance.dreadPaceRatio;
   }
 
   // ── Encounter pacing ──
 
-  static ({double npc, double combat}) encounterMultipliers(int loc) {
+  /// [loc] is a road position (see [position]).
+  static ({double npc, double combat}) encounterMultipliers(num loc) {
     final progress = ((loc - 1) / (GameBalance.roadTotalLocations - 1)).clamp(0.0, 1.0);
     var npc =
         GameBalance.encounterNpcChanceEarly +
@@ -205,9 +280,10 @@ abstract final class Rules {
   // ── Location text ──
 
   static String? locationRandomText(GameState g) {
-    final texts = GameData.instance.location(g.locationId).randomTexts;
+    final loc = here(g);
+    final texts = GameData.instance.location(loc).randomTexts;
     if (texts.isEmpty) return null;
-    final r = nextMulberry32(g.seed ^ g.locationId ^ g.dayNumber);
+    final r = nextMulberry32(g.seed ^ loc ^ g.dayNumber);
     return texts[(r.value * texts.length).floor()];
   }
 
@@ -223,12 +299,14 @@ abstract final class Rules {
 
   // ── Danger ──
 
-  static bool bossNearby(GameState g) => Bosses.isBlocked(g.locationId, g.clearedLocations);
+  static bool bossNearby(GameState g) => Bosses.isBlocked(here(g), g.clearedLocations);
 
-  static bool dangerNearby(GameState g) =>
-      !g.clearedLocations.contains(g.locationId) &&
-      (GameData.instance.location(g.locationId).hostileMobs.isNotEmpty ||
-          g.runLayout.eliteAt(g.locationId) != null);
+  static bool dangerNearby(GameState g) {
+    final loc = here(g);
+    return !g.clearedLocations.contains(loc) &&
+        (GameData.instance.location(loc).hostileMobs.isNotEmpty ||
+            g.runLayout.eliteAt(loc) != null);
+  }
 
   // ── Progression ──
 
@@ -251,7 +329,7 @@ abstract final class Rules {
 
   /// Points out every hidden path still ahead. Returns how many were new.
   static int revealPaths(GameState g) => g.runLayout.activeShortcuts
-      .where((s) => s.from >= g.locationId && !knowsShortcut(g, s))
+      .where((s) => s.from >= position(g) && !knowsShortcut(g, s))
       .where((s) => g.revealedRumorIds.add(s.rumorId))
       .length;
 

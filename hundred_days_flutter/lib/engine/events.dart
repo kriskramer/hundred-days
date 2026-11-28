@@ -10,10 +10,10 @@ abstract final class Events {
   /// Up to two events plus, if there is room, one road NPC.
   static List<GameEvent> sampleForTurn(GameState g, double Function() rng) {
     final data = GameData.instance;
-    final location = data.location(g.locationId);
+    final location = data.location(Rules.here(g));
     final pool = location.eventPool?.toSet() ?? data.eventPoolsByType[location.type];
     final mitigated = {for (final c in g.companions) ...c.def.passive.eventMitigation};
-    final mult = Rules.encounterMultipliers(g.locationId);
+    final mult = Rules.encounterMultipliers(Rules.position(g));
 
     final fired = <GameEvent>[];
     for (final e in data.events) {
@@ -51,16 +51,15 @@ abstract final class Events {
 
   static GameEvent? sampleNpc(GameState g, double Function() rng) {
     final data = GameData.instance;
-    final list = data.npcArchetypes
-        .where((a) => g.locationId >= a.start && g.locationId <= a.end)
-        .toList();
+    final pos = Rules.position(g);
+    final list = data.npcArchetypes.where((a) => pos >= a.start && pos <= a.end).toList();
     for (var i = list.length - 1; i > 0; i--) {
       final j = (rng() * (i + 1)).floor();
       final t = list[i];
       list[i] = list[j];
       list[j] = t;
     }
-    final mult = Rules.encounterMultipliers(g.locationId).npc;
+    final mult = Rules.encounterMultipliers(pos).npc;
     for (final a in list) {
       if (rng() > a.baseProbability * mult || a.dialoguePool.isEmpty) continue;
       final start = (rng() * a.dialoguePool.length).floor();

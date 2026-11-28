@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../engine/bosses.dart';
 import '../engine/models.dart';
 
 /// All static game content. Loaded once at startup from assets/data.
@@ -28,6 +29,7 @@ class GameData implements ContentLookup {
     shortcutScenarios = list(files['shortcutScenarios']).map(ShortcutScenario.fromJson).toList();
     bossAdvantages = list(files['bossAdvantages']).map(BossAdvantages.fromJson).toList();
     difficultyTiers = list(files['difficulty']).map(DifficultyTier.fromJson).toList();
+    branches = list(map('branches')['branches']).map(Branch.fromJson).toList();
     final cfg = map('config');
     xpThresholds = (cfg['xpThresholds'] as List).map((e) => (e as num).toInt()).toList();
     final start = (cfg['startingResources'] as Map).cast<String, dynamic>();
@@ -47,6 +49,7 @@ class GameData implements ContentLookup {
     _shopByLoc = {for (final s in shops) s.locationId: s};
     _questById = {for (final q in questVariants) q.id: q};
     _scenarioById = {for (final s in shortcutScenarios) s.id: s};
+    _branchById = {for (final b in branches) b.id: b};
   }
 
   static const fileNames = [
@@ -63,6 +66,7 @@ class GameData implements ContentLookup {
     'shortcutScenarios',
     'bossAdvantages',
     'difficulty',
+    'branches',
     'config',
   ];
 
@@ -94,6 +98,7 @@ class GameData implements ContentLookup {
   late final List<ShortcutScenario> shortcutScenarios;
   late final List<BossAdvantages> bossAdvantages;
   late final List<DifficultyTier> difficultyTiers;
+  late final List<Branch> branches;
   late final List<int> xpThresholds;
   late final double startFood;
   late final int startGold, startHealth, startSlots;
@@ -108,6 +113,7 @@ class GameData implements ContentLookup {
   late final Map<int, ShopDefinition> _shopByLoc;
   late final Map<String, QuestVariant> _questById;
   late final Map<String, ShortcutScenario> _scenarioById;
+  late final Map<String, Branch> _branchById;
 
   Location location(int id) =>
       _locById[id] ??
@@ -137,6 +143,7 @@ class GameData implements ContentLookup {
   GameEvent? event(String id) => _eventById[id];
   ShopDefinition? shopAt(int locationId) => _shopByLoc[locationId];
   ShortcutScenario? scenario(String id) => _scenarioById[id];
+  Branch? branch(String id) => _branchById[id];
   @override
   CompanionDefinition? companion(String id) => _companionById[id];
   @override
@@ -152,4 +159,56 @@ class GameData implements ContentLookup {
       questVariants.where((q) => q.companionId == companionId).toList();
 
   String itemName(String id) => _itemById[id]?.name ?? titleCase(id);
+
+  /// Problems with the branch data, empty when it is sound.
+  List<String> validateBranches() {
+    final out = <String>[];
+    final seen = <String>{};
+    final owner = <int, String>{};
+    for (final b in branches) {
+      final at = 'branch ${b.id}';
+      if (!seen.add(b.id)) out.add('$at: duplicate id');
+      if (b.forkAt < 1 || b.rejoinAt > 125 || b.rejoinAt < b.forkAt) {
+        out.add('$at: bad fork/rejoin ${b.forkAt}->${b.rejoinAt}');
+      }
+      if (b.isDelve && b.kind != BranchKind.cave) out.add('$at: only a cave may rejoin at its fork');
+      if (b.locations.isEmpty) out.add('$at: no locations');
+      for (var p = b.forkAt + 1; p < b.rejoinAt; p++) {
+        if (Bosses.isBossLocation(p)) out.add('$at: skips the boss at $p');
+      }
+      if (b.rejoinAt != b.forkAt && Bosses.isBossLocation(b.rejoinAt)) {
+        out.add('$at: rejoins at the boss at ${b.rejoinAt}');
+      }
+      for (final id in b.locations) {
+        final l = _locById[id];
+        if (l == null) {
+          out.add('$at: location $id not found');
+        } else if (l.branchId != b.id) {
+          out.add('$at: location $id has branchId ${l.branchId}');
+        }
+        if (id >= 1 && id <= 125) out.add('$at: location $id is on the main road');
+        final prev = owner[id];
+        if (prev != null && prev != b.id) out.add('$at: location $id also belongs to $prev');
+        owner[id] = b.id;
+      }
+      for (final scene in [b.entryScene, b.exitScene].nonNulls) {
+        if (dialogue(scene) == null) out.add('$at: scene $scene not found');
+      }
+    }
+    final splits = branches.where((b) => b.kind == BranchKind.split).toList();
+    for (var i = 0; i < splits.length; i++) {
+      for (var j = i + 1; j < splits.length; j++) {
+        if (splits[i].overlaps(splits[j])) {
+          out.add('splits ${splits[i].id} and ${splits[j].id} overlap');
+        }
+      }
+    }
+    for (final l in locations) {
+      final id = l.branchId;
+      if (id != null && !(_branchById[id]?.locations.contains(l.id) ?? false)) {
+        out.add('location ${l.id}: branchId $id does not list it');
+      }
+    }
+    return out;
+  }
 }

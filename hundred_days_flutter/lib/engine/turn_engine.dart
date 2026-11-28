@@ -14,8 +14,12 @@ import 'rules.dart';
 
 /// What the player chose to do with their day.
 class TurnAction {
-  const TurnAction.move({this.forcedMarch = false, this.shortcutTo, this.detourThreadId})
-    : action = PlayerAction.move,
+  const TurnAction.move({
+    this.forcedMarch = false,
+    this.shortcutTo,
+    this.detourThreadId,
+    this.branchId,
+  }) : action = PlayerAction.move,
       hunt = false,
       atInn = false,
       targetCompanionId = null,
@@ -25,6 +29,7 @@ class TurnAction {
       forcedMarch = false,
       shortcutTo = null,
       detourThreadId = null,
+      branchId = null,
       atInn = false,
       targetCompanionId = null;
   const TurnAction.rest({this.atInn = false})
@@ -32,6 +37,7 @@ class TurnAction {
       forcedMarch = false,
       shortcutTo = null,
       detourThreadId = null,
+      branchId = null,
       hunt = false,
       targetCompanionId = null,
       quest = null;
@@ -40,6 +46,7 @@ class TurnAction {
       forcedMarch = false,
       shortcutTo = null,
       detourThreadId = null,
+      branchId = null,
       hunt = false,
       atInn = false,
       quest = null;
@@ -47,6 +54,7 @@ class TurnAction {
     : forcedMarch = false,
       shortcutTo = null,
       detourThreadId = null,
+      branchId = null,
       hunt = false,
       atInn = false,
       targetCompanionId = null,
@@ -58,6 +66,9 @@ class TurnAction {
   final bool forcedMarch, hunt, atInn;
   final int? shortcutTo;
   final String? detourThreadId, targetCompanionId;
+
+  /// Enter this branch or cave from its fork (see `Rules.branchesHere`).
+  final String? branchId;
 
   /// Personal quest step being attempted (search or duel).
   final ActiveQuest? quest;
@@ -109,7 +120,7 @@ class TurnEngine {
   void submit(TurnAction action) {
     if (g.isComplete || isBusy) return;
     _clearStaleFlags();
-    final turn = TurnState(action.action, g.locationId);
+    final turn = TurnState(action.action, Rules.here(g));
     g.currentTurn = turn;
     if (!_validate()) {
       _changed();
@@ -134,7 +145,7 @@ class TurnEngine {
     final inTurn = turn?.phase == TurnPhase.awaitingPlayer;
     final event = inTurn ? turn!.activeEvent : roadEvent;
     final wasBoss = event?.isBoss ?? Rules.bossNearby(g);
-    final loc = g.locationId;
+    final loc = Rules.here(g);
     final victory = r.outcome == CombatOutcome.victory;
     final quest = event != null && event.tags.contains('companion_quest_boss')
         ? g.pendingQuestCombat
@@ -267,7 +278,7 @@ class TurnEngine {
     final name = Dialogues.displayName(o.dialogueId);
     g.firedEventIds
       ..add(o.dialogueId)
-      ..add('${o.dialogueId}_loc${g.locationId}');
+      ..add('${o.dialogueId}_loc${Rules.here(g)}');
     g.storyFlags.addAll(o.flagsSet);
     g.companionById(companionId ?? '')?.conversationsHad.add(o.dialogueId);
 
@@ -349,8 +360,8 @@ class TurnEngine {
       g.turnHistory.add(
         TurnRecord(
           dayNumber: g.dayNumber,
-          locationBefore: g.locationId,
-          locationAfter: g.locationId,
+          locationBefore: Rules.here(g),
+          locationAfter: Rules.here(g),
           action: PlayerAction.talk,
           eventOutcome: EventOutcome(o.dialogueId, 'dialogue_complete'),
           narrative: lines.join(' '),
@@ -398,14 +409,14 @@ class TurnEngine {
     if (last != null &&
         last.action == PlayerAction.trade &&
         last.dayNumber == g.dayNumber &&
-        last.locationAfter == g.locationId) {
+        last.locationAfter == Rules.here(g)) {
       last.narrative = '${last.narrative}\n$line';
     } else {
       g.turnHistory.add(
         TurnRecord(
           dayNumber: g.dayNumber,
-          locationBefore: g.locationId,
-          locationAfter: g.locationId,
+          locationBefore: Rules.here(g),
+          locationAfter: Rules.here(g),
           action: PlayerAction.trade,
           narrative: line,
         ),
@@ -511,18 +522,26 @@ class TurnEngine {
 
   void _move(TurnAction a) {
     final from = g.locationId;
-    if (Bosses.isBlocked(from, g.clearedLocations)) {
+    final fromPos = Rules.position(g);
+    if (Bosses.isBlocked(Rules.here(g), g.clearedLocations)) {
       _log('The road ahead is sealed by a powerful foe.');
       return;
     }
 
+    final branch = Rules.branch(g);
+    final entering = a.branchId == null
+        ? null
+        : Rules.branchesHere(g).where((b) => b.id == a.branchId).firstOrNull;
+    final march = Rules.marchRule(g);
     final weather = Rules.effectiveWeather(g);
-    final shortcut = a.shortcutTo == null
+    // Shortcuts and detours belong to the main road.
+    final mainRoad = branch == null && entering == null;
+    final shortcut = !mainRoad || a.shortcutTo == null
         ? null
         : g.runLayout.activeShortcuts
               .where((s) => s.from == from && s.to == a.shortcutTo && Rules.knowsShortcut(g, s))
               .firstOrNull;
-    final detour = a.detourThreadId == null
+    final detour = !mainRoad || a.detourThreadId == null
         ? null
         : g.runLayout.activeDetours
               .where((d) => d.threadId == a.detourThreadId && d.forkAt == from)
@@ -533,7 +552,10 @@ class TurnEngine {
     var lucky = false;
     var forced = false;
 
-    if (detour != null) {
+    if (entering != null) {
+      narrative = 'You leave the main road for ${entering.name}. ';
+      _queueDialogue(entering.entryScene);
+    } else if (detour != null) {
       narrative = 'You leave the main road for ${detour.label}. ';
       g.storyFlags.add(detour.storyFlag);
       final scene = GameData.instance.dialogue(detour.dialogueId);
@@ -545,7 +567,9 @@ class TurnEngine {
       }
     } else if (shortcut == null) {
       if (a.forcedMarch) {
-        if (Rules.isExhausted(g)) {
+        if (march == MarchRule.none) {
+          _log('There is no hurrying below ground. You go one chamber at a time.');
+        } else if (Rules.isExhausted(g)) {
           _log('You are too exhausted to force march. Moving at normal pace.');
         } else if (!Rules.canForceMarch(g)) {
           _log('Not enough food to force march. Moving at normal pace.');
@@ -560,7 +584,9 @@ class TurnEngine {
         _log('Your cloak blunts the worst of the storm. The march continues.');
       }
       final roll = random();
+      // A hard route never gives up an extra location.
       if (steps == 2 &&
+          march == MarchRule.normal &&
           weather != WeatherType.severe &&
           weather != WeatherType.poor &&
           roll <= Rules.luckThreshold(g)) {
@@ -575,40 +601,56 @@ class TurnEngine {
       _starve('starving_move', moving: true);
     }
 
-    final wanted =
-        detour?.rejoinAt ?? shortcut?.to ?? math.min(from + steps, GameBalance.finalLocation);
-    final to = Bosses.checkpoint(from, wanted, g.clearedLocations) ?? wanted;
-
-    if (shortcut != null) {
-      final stopped = to < shortcut.to ? ' (stopped at location $to by a powerful foe)' : '';
-      narrative = 'You took a shortcut: "${shortcut.label}" to location $to$stopped.';
-      if (g.usedShortcutKeys.add(shortcut.key)) {
-        final s = GameData.instance.scenario(shortcut.scenarioId ?? shortcut.key);
-        if (s != null) {
-          _addDelta(
-            StatDelta(
-              'shortcut_scenario',
-              morale: s.morale,
-              food: s.food,
-              gold: s.gold,
-              health: s.health,
-              narrative: s.narrative,
-            ),
-          );
-        }
-      }
-    } else if (detour != null) {
-      narrative += to < detour.rejoinAt
-          ? 'A powerful foe bars the way at location $to.'
-          : 'You rejoin the main road at location $to.';
+    if (entering != null) {
+      // Entering takes the day and reaches the first location of the branch.
+    } else if (branch != null) {
+      final next = g.branchStep + steps;
+      narrative = next > branch.length
+          ? 'You come out of ${branch.name} at '
+                '${GameData.instance.location(branch.rejoinAt).name}.'
+          : forced
+          ? 'You drive the party hard through ${branch.name}.'
+          : 'You press on through ${branch.name}.';
     } else {
-      narrative = _moveNarrative(steps, weather, lucky, a.forcedMarch);
+      final wanted =
+          detour?.rejoinAt ?? shortcut?.to ?? math.min(from + steps, GameBalance.finalLocation);
+      final to = Bosses.checkpoint(from, wanted, g.clearedLocations) ?? wanted;
+      if (shortcut != null) {
+        final stopped = to < shortcut.to ? ' (stopped at location $to by a powerful foe)' : '';
+        narrative = 'You took a shortcut: "${shortcut.label}" to location $to$stopped.';
+        if (g.usedShortcutKeys.add(shortcut.key)) {
+          final s = GameData.instance.scenario(shortcut.scenarioId ?? shortcut.key);
+          if (s != null) {
+            _addDelta(
+              StatDelta(
+                'shortcut_scenario',
+                morale: s.morale,
+                food: s.food,
+                gold: s.gold,
+                health: s.health,
+                narrative: s.narrative,
+              ),
+            );
+          }
+        }
+      } else if (detour != null) {
+        narrative += to < detour.rejoinAt
+            ? 'A powerful foe bars the way at location $to.'
+            : 'You rejoin the main road at location $to.';
+      } else {
+        narrative = _moveNarrative(steps, weather, lucky, a.forcedMarch);
+      }
+      g.locationId = to;
     }
 
     var marchPenalty = 0.0;
     if (forced) {
       g.consecutiveForcedMarches++;
       marchPenalty = -(4.0 + g.consecutiveForcedMarches);
+      if (march == MarchRule.hard) {
+        marchPenalty *= GameBalance.branchForcedMarchMoraleMult;
+        g.changeFatigue(GameBalance.branchForcedMarchFatigue);
+      }
     } else {
       g.consecutiveForcedMarches = math.max(0, g.consecutiveForcedMarches - 2);
     }
@@ -624,14 +666,31 @@ class TurnEngine {
       StatDelta('move', food: -food, morale: marchPenalty + weatherPenalty, narrative: narrative),
     );
 
+    if (entering != null) {
+      g
+        ..branchId = entering.id
+        ..branchStep = 1;
+    } else if (branch != null) {
+      final next = g.branchStep + steps;
+      if (next > branch.length) {
+        _queueDialogue(branch.exitScene);
+        g
+          ..branchId = null
+          ..branchStep = 0
+          ..locationId = branch.rejoinAt;
+      } else {
+        g.branchStep = next;
+      }
+    }
+
+    final to = Rules.here(g);
     final gate = random();
     final pick = random();
     _turn!
       ..travelDialogue = Narrative.sampleTravelDialogue(g, to, gate, pick)
       ..executedForcedMarch = forced;
-    g.locationId = to;
     g.visitedLocationIds.add(to);
-    Quests.checkDeadlines(g, from, to).forEach(_log);
+    Quests.checkDeadlines(g, fromPos, Rules.position(g)).forEach(_log);
   }
 
   String _moveNarrative(int steps, WeatherType weather, bool lucky, bool wantedMarch) {
@@ -653,7 +712,7 @@ class TurnEngine {
   void _hunt(TurnAction a) {
     final quest = a.quest;
     final step = quest?.step;
-    if (quest != null && step != null && quest.isActive && step.coversLocation(g.locationId)) {
+    if (quest != null && step != null && Quests.playableHere(g, quest)) {
       if (step.type == QuestStepType.miniboss) {
         g.pendingQuestCombat = quest;
         final name = g.companionById(quest.companionId)?.name ?? 'Your companion';
@@ -689,7 +748,7 @@ class TurnEngine {
       _log('You are too exhausted to hunt, so you forage close to camp instead.');
       hunting = false;
     }
-    final yieldMod = GameData.instance.location(g.locationId).huntYield ?? 1.0;
+    final yieldMod = GameData.instance.location(Rules.here(g)).huntYield ?? 1.0;
     final base = hunting ? 2 + (random() * 4).floor() : 1 + (random() * 3).floor();
     var gained = math.max(0, (base * yieldMod).round()).toDouble();
     switch (g.moraleTier) {
@@ -738,7 +797,7 @@ class TurnEngine {
       );
     }
     if (random() >= GameBalance.huntInjuryChance) return;
-    final danger = GameData.instance.region(g.locationId).dangerLevel;
+    final danger = Rules.region(g).dangerLevel;
     final damage = 3 + (random() * (danger + 3)).floor();
     const mishaps = [
       'You turn an ankle on loose stones mid-chase',
@@ -801,7 +860,7 @@ class TurnEngine {
   void _maybeTheftFight({required bool caught}) {
     final chance = caught ? GameBalance.stealFightChanceCaught : GameBalance.stealFightChanceClean;
     if (random() >= chance) return;
-    final loc = GameData.instance.location(g.locationId);
+    final loc = GameData.instance.location(Rules.here(g));
     final settled = loc.isTown || loc.type == 'settlement';
     final String enemy, name, text;
     if (Rules.onHighwaymenRoad(g) && random() < GameBalance.highwaymenTheftShare) {
@@ -920,7 +979,7 @@ class TurnEngine {
 
   void _queueEvents() {
     final turn = _turn!;
-    final loc = g.locationId;
+    final loc = Rules.here(g);
     final arrived = turn.locationBefore != loc;
 
     // Arriving at a boss or elite ends the day so the player can choose when
@@ -957,12 +1016,13 @@ class TurnEngine {
 
   void _maybeLocationAmbush(PlayerAction action) {
     if (action != PlayerAction.hunt && action != PlayerAction.camp) return;
-    if (g.clearedLocations.contains(g.locationId)) return;
+    final here = Rules.here(g);
+    if (g.clearedLocations.contains(here)) return;
     // Already fighting the elite, boss or quest foe here.
     if (_turn!.eventsQueue.any((e) => e.isCombat)) return;
-    final mult = Rules.encounterMultipliers(g.locationId).combat;
+    final mult = Rules.encounterMultipliers(Rules.position(g)).combat;
     final spawned = GameData.instance
-        .location(g.locationId)
+        .location(here)
         .hostileMobs
         .any(
           (m) =>
@@ -974,7 +1034,7 @@ class TurnEngine {
     _turn!.eventsQueue.insert(
       0,
       GameEvent(
-        id: 'location_ambush_loc${g.locationId}_day${g.dayNumber}',
+        id: 'location_ambush_loc${here}_day${g.dayNumber}',
         type: EventType.combat,
         name: 'Ambushed',
         description: 'The danger at this location takes its chance.',
@@ -985,10 +1045,10 @@ class TurnEngine {
   }
 
   void _maybeHazardAmbush(PlayerAction action) {
-    final loc = GameData.instance.location(g.locationId);
-    final danger = GameData.instance.region(g.locationId).dangerLevel;
+    final loc = GameData.instance.location(Rules.here(g));
+    final danger = Rules.region(g).dangerLevel;
     final safe = loc.isTown || danger <= 1;
-    final mult = Rules.encounterMultipliers(g.locationId).combat;
+    final mult = Rules.encounterMultipliers(Rules.position(g)).combat;
     final chance = safe
         ? 0.0
         : danger * GameBalance.hazardAmbushChancePerDanger * mult * Rules.tier(g).aggro;
@@ -1282,7 +1342,7 @@ class TurnEngine {
   TurnRecord _record(TurnState turn) => TurnRecord(
     dayNumber: g.dayNumber,
     locationBefore: turn.locationBefore,
-    locationAfter: g.locationId,
+    locationAfter: Rules.here(g),
     action: turn.action,
     eventsTriggered: turn.triggeredEventIds,
     eventOutcome: turn.eventOutcome,

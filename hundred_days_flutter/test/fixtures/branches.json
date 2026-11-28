@@ -1,0 +1,245 @@
+{
+  "_comment": "Test-only branches for test/engine/branches_test.dart. IDs 9001+ never collide with real content.",
+  "branches": [
+    {
+      "id": "test_split",
+      "kind": "split",
+      "name": "the Test Underway",
+      "forkAt": 94,
+      "rejoinAt": 112,
+      "locations": [
+        9001,
+        9002,
+        9003
+      ],
+      "march": "hard",
+      "mainRoad": {
+        "march": "hard"
+      }
+    },
+    {
+      "id": "test_side",
+      "kind": "side",
+      "name": "the Test Ridge",
+      "forkAt": 36,
+      "rejoinAt": 41,
+      "locations": [
+        9101,
+        9102,
+        9103,
+        9104,
+        9105
+      ],
+      "march": "hard"
+    },
+    {
+      "id": "test_delve",
+      "kind": "cave",
+      "name": "the Test Sinkhole",
+      "forkAt": 20,
+      "rejoinAt": 20,
+      "locations": [
+        9201,
+        9202
+      ],
+      "march": "none"
+    },
+    {
+      "id": "test_through",
+      "kind": "cave",
+      "name": "the Test Grotto",
+      "forkAt": 44,
+      "rejoinAt": 46,
+      "locations": [
+        9301,
+        9302,
+        9303
+      ],
+      "march": "none"
+    }
+  ],
+  "locations": [
+    {
+      "id": 9001,
+      "name": "test_split 1",
+      "type": "dungeon",
+      "branchId": "test_split",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 1 of test_split.",
+      "randomTexts": []
+    },
+    {
+      "id": 9002,
+      "name": "test_split 2",
+      "type": "dungeon",
+      "branchId": "test_split",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 2 of test_split.",
+      "randomTexts": []
+    },
+    {
+      "id": 9003,
+      "name": "test_split 3",
+      "type": "dungeon",
+      "branchId": "test_split",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 3 of test_split.",
+      "randomTexts": []
+    },
+    {
+      "id": 9101,
+      "name": "test_side 1",
+      "type": "wilderness",
+      "branchId": "test_side",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 1 of test_side.",
+      "randomTexts": []
+    },
+    {
+      "id": 9102,
+      "name": "test_side 2",
+      "type": "wilderness",
+      "branchId": "test_side",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 2 of test_side.",
+      "randomTexts": []
+    },
+    {
+      "id": 9103,
+      "name": "test_side 3",
+      "type": "wilderness",
+      "branchId": "test_side",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 3 of test_side.",
+      "randomTexts": []
+    },
+    {
+      "id": 9104,
+      "name": "test_side 4",
+      "type": "wilderness",
+      "branchId": "test_side",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 4 of test_side.",
+      "randomTexts": []
+    },
+    {
+      "id": 9105,
+      "name": "test_side 5",
+      "type": "wilderness",
+      "branchId": "test_side",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 5 of test_side.",
+      "randomTexts": []
+    },
+    {
+      "id": 9201,
+      "name": "test_delve 1",
+      "type": "dungeon",
+      "branchId": "test_delve",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 1 of test_delve.",
+      "randomTexts": []
+    },
+    {
+      "id": 9202,
+      "name": "test_delve 2",
+      "type": "dungeon",
+      "branchId": "test_delve",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 2 of test_delve.",
+      "randomTexts": []
+    },
+    {
+      "id": 9301,
+      "name": "test_through 1",
+      "type": "dungeon",
+      "branchId": "test_through",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 1 of test_through.",
+      "randomTexts": []
+    },
+    {
+      "id": 9302,
+      "name": "test_through 2",
+      "type": "dungeon",
+      "branchId": "test_through",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 2 of test_through.",
+      "randomTexts": []
+    },
+    {
+      "id": 9303,
+      "name": "test_through 3",
+      "type": "dungeon",
+      "branchId": "test_through",
+      "isTown": false,
+      "hasShop": false,
+      "mobs": [],
+      "actions": {
+        "huntYield": 0.35
+      },
+      "locationText": "Step 3 of test_through.",
+      "randomTexts": []
+    }
+  ]
+}

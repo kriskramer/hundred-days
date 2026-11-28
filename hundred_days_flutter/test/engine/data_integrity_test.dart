@@ -14,6 +14,12 @@ void main() {
     d = await loadData();
   });
 
+  group('branches', () {
+    test('the shipped branch content is sound', () {
+      expect(d.validateBranches(), isEmpty);
+    });
+  });
+
   group('counts', () {
     test('content totals match the shipped game', () {
       expect(d.items.length, 28);

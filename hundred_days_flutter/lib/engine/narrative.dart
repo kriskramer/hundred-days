@@ -29,14 +29,14 @@ abstract final class Narrative {
   };
 
   static String epilogue(GameState g) {
-    final region = GameData.instance.region(g.locationId).name;
-    final left = GameBalance.finalLocation - g.locationId;
+    final region = Rules.region(g).name;
+    final left = Rules.locationsToEnd(g);
     final frame = switch (g.outcome) {
       RunOutcome.victory =>
         'On day ${g.dayNumber}, you reached Roachak and broke his hold on the world.',
       RunOutcome.defeat => 'Your journey ended in $region on day ${g.dayNumber}.',
       RunOutcome.timeout =>
-        'The last day found you at location ${g.locationId} — $left ${left == 1 ? 'mile' : 'miles'} short.',
+        'The last day found you at ${GameData.instance.location(Rules.here(g)).name} — $left ${left == 1 ? 'mile' : 'miles'} short.',
       _ => 'The road claimed your journey at $region, day ${g.dayNumber}.',
     };
 
@@ -79,14 +79,15 @@ abstract final class Narrative {
   }
 
   static ({String id, String text})? pickTownRumor(GameState g, double roll) {
+    final pos = Rules.position(g);
     bool ahead(int? loc, String rumorId) =>
         loc != null &&
-        loc > g.locationId &&
-        loc - g.locationId <= GameBalance.rumorRange &&
+        loc > pos &&
+        loc - pos <= GameBalance.rumorRange &&
         !g.revealedRumorIds.contains(rumorId);
     final candidates = <({String id, String text})>[
       for (final s in g.runLayout.activeShortcuts)
-        if (!g.revealedRumorIds.contains(s.rumorId) && g.locationId < s.from)
+        if (!g.revealedRumorIds.contains(s.rumorId) && pos < s.from)
           (
             id: s.rumorId,
             text:
@@ -94,7 +95,7 @@ abstract final class Narrative {
                 'location ${s.from}. Now you know where to look.',
           ),
       for (final d in g.runLayout.activeDetours)
-        if (!g.revealedRumorIds.contains('rumor_detour_${d.threadId}') && g.locationId < d.forkAt)
+        if (!g.revealedRumorIds.contains('rumor_detour_${d.threadId}') && pos < d.forkAt)
           (id: 'rumor_detour_${d.threadId}', text: d.rumor),
       for (final c in GameData.instance.companions)
         if (c.recruitRumor != null &&
@@ -109,7 +110,8 @@ abstract final class Narrative {
   }
 
   static String? sampleSagaEventId(GameState g, double roll) {
-    if (roll > 0.35) return null;
+    // Saga beats belong to the main road.
+    if (roll > 0.35 || Rules.onBranch(g)) return null;
     for (final thread in RunLayoutGenerator.sagas) {
       if (!g.runLayout.sagaThreadIds.contains(thread.threadId)) continue;
       for (final b in thread.beats) {
@@ -127,6 +129,7 @@ abstract final class Narrative {
   static const _baseChance = 0.08;
   static const _maxChance = 0.25;
 
+  /// [loc] is the place arrived at.
   static double travelDialogueChance(GameState g, int loc) {
     final location = GameData.instance.location(loc);
     var chance = _baseChance;
@@ -135,7 +138,8 @@ abstract final class Narrative {
     if (g.reputation <= 25 || g.reputation >= 75) chance += 0.03;
     if (g.companions.any((c) => c.loyalty <= c.def.complainsBelow + 5)) chance += 0.07;
     if (location.isTown || location.type == 'settlement') chance += 0.03;
-    return math.min(_maxChance, chance * Rules.encounterMultipliers(loc).npc);
+    final pos = loc == Rules.here(g) ? Rules.position(g) : loc;
+    return math.min(_maxChance, chance * Rules.encounterMultipliers(pos).npc);
   }
 
   static TravelDialogue? sampleTravelDialogue(

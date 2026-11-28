@@ -1,9 +1,12 @@
 import '../data/game_data.dart';
 import 'models.dart';
+import 'rules.dart';
 
 /// Shared condition evaluator for events, dialogues and travel dialogue.
 ///
-/// [locationId] overrides the player's location, e.g. while moving.
+/// [locationId] overrides the place the player stands on, e.g. while moving.
+/// Place checks (`locationId`, `locationIds`, `locationTypes`) use the place;
+/// `minLocationId` and `maxLocationId` use the road position (`Rules.position`).
 /// [extraFlags] are story flags set earlier in a conversation that has not
 /// been committed yet.
 bool evalConditions(
@@ -14,13 +17,15 @@ bool evalConditions(
   int? locationId,
   Set<String> extraFlags = const {},
 }) {
-  final loc = locationId ?? g.locationId;
+  final here = Rules.here(g);
+  final loc = locationId ?? here;
+  final pos = locationId == null || locationId == here ? Rules.position(g) : locationId.toDouble();
   bool hasFlag(String f) => g.storyFlags.contains(f) || extraFlags.contains(f);
 
   if (c.minDay != null && g.dayNumber < c.minDay!) return false;
   if (c.maxDay != null && g.dayNumber > c.maxDay!) return false;
-  if (c.minLocationId != null && loc < c.minLocationId!) return false;
-  if (c.maxLocationId != null && loc > c.maxLocationId!) return false;
+  if (c.minLocationId != null && pos < c.minLocationId!) return false;
+  if (c.maxLocationId != null && pos > c.maxLocationId!) return false;
   if (c.dayRange case final List<int> r) {
     if (g.dayNumber < r[0] || g.dayNumber > r[1]) return false;
   }

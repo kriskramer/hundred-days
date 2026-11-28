@@ -2,6 +2,8 @@
 /// files in assets/data; runtime state is mutable and owned by the engines.
 library;
 
+import 'dart:math' as math;
+
 import 'balance.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -338,10 +340,14 @@ class Location {
       bossLevel = _in(j['bossLevel']),
       locationText = (j['locationText'] as String?) ?? '',
       randomTexts = _sl(j['randomTexts']),
-      eventPool = _sln(j['eventPool']);
+      eventPool = _sln(j['eventPool']),
+      branchId = j['branchId'] as String?;
 
   final int id;
   final String name, type;
+
+  /// Set on the locations of a branch route or cave (see [Branch]).
+  final String? branchId;
   final bool isTown, hasShop, canSteal;
   final List<MobEncounter> mobs;
   final double? huntYield, restQuality;
@@ -351,6 +357,80 @@ class Location {
   final List<String>? eventPool;
 
   Iterable<MobEncounter> get hostileMobs => mobs.where((m) => m.aggroPct > 0 && !m.isCompanion);
+}
+
+enum BranchKind {
+  /// A required choice between the main road and a second route.
+  split,
+
+  /// An optional, harder road beside the main road.
+  side,
+
+  /// A cave: a through-cave comes out further on, a delve where it went in.
+  cave;
+
+  static BranchKind from(Object? v) => values.firstWhere((e) => e.name == v, orElse: () => side);
+}
+
+enum MarchRule {
+  /// The main road's rules.
+  normal,
+
+  /// Forced marches cost more food, fatigue and morale, and are never lucky.
+  hard,
+
+  /// No forced march: one location a day.
+  none;
+
+  static MarchRule from(Object? v) => values.firstWhere((e) => e.name == v, orElse: () => normal);
+}
+
+/// A second way through a stretch of road. While on it, the party stands on
+/// [locations] one step at a time and `GameState.locationId` stays at [forkAt].
+class Branch {
+  Branch.fromJson(Json j)
+    : id = j['id'] as String,
+      kind = BranchKind.from(j['kind']),
+      name = j['name'] as String,
+      forkAt = _i(j['forkAt']),
+      rejoinAt = _i(j['rejoinAt']),
+      locations = [for (final v in j['locations'] as List) _i(v)],
+      march = MarchRule.from(j['march']),
+      mainRoadMarch = MarchRule.from(_m(j['mainRoad'])['march']),
+      rumor = j['rumor'] as String?,
+      entryScene = j['entryScene'] as String?,
+      exitScene = j['exitScene'] as String?;
+
+  final String id, name;
+  final BranchKind kind;
+  final int forkAt, rejoinAt;
+  final List<int> locations;
+
+  /// March rule on the branch itself.
+  final MarchRule march;
+
+  /// For a split: the march rule on main-road positions forkAt..rejoinAt-1.
+  final MarchRule mainRoadMarch;
+  final String? rumor, entryScene, exitScene;
+
+  int get length => locations.length;
+
+  /// A cave that comes back out where it went in.
+  bool get isDelve => rejoinAt == forkAt;
+
+  /// Whether the two branches cover any of the same road. A delve covers
+  /// only its mouth.
+  bool overlaps(Branch o) {
+    final lo = math.max(forkAt, o.forkAt);
+    final hi = math.min(rejoinAt, o.rejoinAt);
+    if (lo < hi) return true;
+    if (lo > hi) return false;
+    // Touching at one point: a clash only if a delve sits strictly inside the
+    // other branch, or both fork at the same place. A delve at another
+    // branch's rejoin can be taken after it.
+    bool inside(Branch d, Branch b) => d.isDelve && d.forkAt > b.forkAt && d.forkAt < b.rejoinAt;
+    return inside(this, o) || inside(o, this) || forkAt == o.forkAt;
+  }
 }
 
 class Region {
@@ -1058,7 +1138,8 @@ class QuestStep {
   final int? maxLocationId;
   final String? dialogueId, label, successDialogueId, failDialogueId, enemyId, eventId;
 
-  bool coversLocation(int loc) => loc >= locationId && loc <= (maxLocationId ?? locationId);
+  /// [loc] is a road position.
+  bool coversLocation(num loc) => loc >= locationId && loc <= (maxLocationId ?? locationId);
 }
 
 class QuestVariant {
@@ -1096,7 +1177,7 @@ class QuestVariant {
   final List<QuestStep> steps;
 
   /// Still winnable by someone standing at [loc].
-  bool openAt(int loc) => (steps.first.maxLocationId ?? steps.first.locationId) >= loc;
+  bool openAt(num loc) => (steps.first.maxLocationId ?? steps.first.locationId) >= loc;
 }
 
 enum QuestStatus {
@@ -1254,14 +1335,16 @@ class RunLayout {
     required this.eliteSpawns,
     required this.activeDetours,
     required this.sagaThreadIds,
-  });
+    List<String>? activeBranchIds,
+  }) : activeBranchIds = activeBranchIds ?? [];
   RunLayout.fromJson(Json j)
     : npcSlots = _ml(j['npcSlots']).map(NpcSlot.fromJson).toList(),
       roamingMerchants = _ml(j['roamingMerchants']).map(RoamingMerchant.fromJson).toList(),
       activeShortcuts = _ml(j['activeShortcuts']).map(PathShortcut.fromJson).toList(),
       eliteSpawns = _ml(j['eliteSpawns']).map(EliteSpawn.fromJson).toList(),
       activeDetours = _ml(j['activeDetours']).map(Detour.fromJson).toList(),
-      sagaThreadIds = _sl(j['sagaThreadIds']);
+      sagaThreadIds = _sl(j['sagaThreadIds']),
+      activeBranchIds = _sl(j['activeBranchIds']);
 
   final List<NpcSlot> npcSlots;
   final List<RoamingMerchant> roamingMerchants;
@@ -1269,6 +1352,9 @@ class RunLayout {
   final List<EliteSpawn> eliteSpawns;
   final List<Detour> activeDetours;
   final List<String> sagaThreadIds;
+
+  /// Optional side routes and caves offered this run. Splits are always offered.
+  final List<String> activeBranchIds;
 
   EliteSpawn? eliteAt(int loc) => _firstOrNull(eliteSpawns, (e) => e.locationId == loc);
   Detour? detourAt(int loc) => _firstOrNull(activeDetours, (d) => d.forkAt == loc);
@@ -1282,6 +1368,7 @@ class RunLayout {
     'eliteSpawns': eliteSpawns.map((e) => e.toJson()).toList(),
     'activeDetours': activeDetours.map((e) => e.toJson()).toList(),
     'sagaThreadIds': sagaThreadIds,
+    'activeBranchIds': activeBranchIds,
   };
 }
 
@@ -1639,6 +1726,8 @@ class GameState {
       rngState = _i(j['rngState'], _i(j['seed'])) & 0xFFFFFFFF,
       dayNumber = _i(j['dayNumber'], 1),
       locationId = _i(j['locationId'], 1),
+      branchId = j['branchId'] as String?,
+      branchStep = _i(j['branchStep']),
       isComplete = j['isComplete'] == true,
       outcome = RunOutcome.from(j['outcome']),
       endNarrative = j['endNarrative'] as String?,
@@ -1697,7 +1786,15 @@ class GameState {
   final int difficulty;
   int rngState;
   int dayNumber = 1;
+  /// Main-road location. While on a branch it stays at the branch's fork;
+  /// use `Rules.here` for the place and `Rules.position` for progress.
   int locationId = 1;
+
+  /// The branch being travelled, or null on the main road.
+  String? branchId;
+
+  /// 1..branch length while on a branch, otherwise 0.
+  int branchStep = 0;
   bool isComplete = false;
   RunOutcome? outcome;
   String? endNarrative;
@@ -1786,6 +1883,8 @@ class GameState {
     'rngState': rngState,
     'dayNumber': dayNumber,
     'locationId': locationId,
+    'branchId': branchId,
+    'branchStep': branchStep,
     'isComplete': isComplete,
     'outcome': outcome?.name,
     'endNarrative': endNarrative,

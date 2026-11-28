@@ -317,9 +317,10 @@ class TileGrid extends StatelessWidget {
 }
 
 class SectionHeader extends StatelessWidget {
-  const SectionHeader(this.label, {super.key, this.sub});
+  const SectionHeader(this.label, {super.key, this.sub, this.labelColor = AppColors.mist});
   final String label;
   final String? sub;
+  final Color labelColor;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -331,7 +332,7 @@ class SectionHeader extends StatelessWidget {
     ),
     child: Column(
       children: [
-        Text(label.toUpperCase(), style: AppText.display(11, color: AppColors.mist, spacing: 2)),
+        Text(label.toUpperCase(), style: AppText.display(11, color: labelColor, spacing: 2)),
         if (sub != null) Text(sub!, style: AppText.body(12, italic: true, height: 1.3)),
       ],
     ),

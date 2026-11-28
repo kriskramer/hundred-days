@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../data/game_data.dart';
 import 'balance.dart';
 import 'models.dart';
+import 'rules.dart';
 
 /// Inventory rules. Functions mutate [GameState] directly and return null on
 /// success or a player-facing reason on failure.
@@ -138,7 +139,7 @@ class ShopOffer {
 /// Shop rules: permanent shops first, then this run's roaming merchants.
 abstract final class Shops {
   static Merchant? at(GameState g, [int? locationId]) {
-    final loc = locationId ?? g.locationId;
+    final loc = locationId ?? Rules.here(g);
     final shop = GameData.instance.shopAt(loc);
     if (shop != null) return Merchant(shop.merchantName, loc, shop.stock, isRoaming: false);
     final roaming = g.runLayout.merchantAt(loc);
