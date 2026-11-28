@@ -1671,7 +1671,7 @@
       "type": "settlement",
       "region": "The Midlands",
       "isTown": true,
-      "hasShop": false,
+      "hasShop": true,
       "mobs": [
         {
           "enemyId": "bandits",
@@ -1909,7 +1909,7 @@
       "type": "settlement",
       "region": "The Midlands",
       "isTown": true,
-      "hasShop": false,
+      "hasShop": true,
       "mobs": [
         {
           "enemyId": "bandits",
@@ -2085,7 +2085,7 @@
       "type": "wilderness",
       "region": "The Dark Reaches",
       "isTown": false,
-      "hasShop": false,
+      "hasShop": true,
       "mobs": [
         {
           "enemyId": "bandits",
@@ -2765,7 +2765,7 @@
       "type": "wilderness",
       "region": "Edge of the Known World",
       "isTown": false,
-      "hasShop": false,
+      "hasShop": true,
       "mobs": [
         {
           "enemyId": "bandits",
@@ -2836,10 +2836,6 @@
           "aggroPct": 50
         },
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 25
-        },
-        {
           "enemyId": "wraiths",
           "aggroPct": 45
         }
@@ -2864,10 +2860,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 30
-        },
-        {
           "enemyId": "thralls",
           "aggroPct": 50
         }
@@ -2891,10 +2883,6 @@
       "isTown": false,
       "hasShop": false,
       "mobs": [
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 30
-        },
         {
           "enemyId": "thralls",
           "aggroPct": 50
@@ -2928,10 +2916,6 @@
           "aggroPct": 50
         },
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 25
-        },
-        {
           "enemyId": "zombies",
           "aggroPct": 30
         }
@@ -2956,10 +2940,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 35
-        },
-        {
           "enemyId": "thralls",
           "aggroPct": 50
         }
@@ -2983,10 +2963,6 @@
       "isTown": false,
       "hasShop": false,
       "mobs": [
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 40
-        },
         {
           "enemyId": "thralls",
           "aggroPct": 50
@@ -3049,10 +3025,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 35
-        },
-        {
           "enemyId": "thralls",
           "aggroPct": 50
         },
@@ -3081,10 +3053,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 40
-        },
-        {
           "enemyId": "thralls",
           "aggroPct": 50
         },
@@ -3112,10 +3080,6 @@
       "isTown": false,
       "hasShop": false,
       "mobs": [
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 35
-        },
         {
           "enemyId": "thralls",
           "aggroPct": 45
@@ -3147,10 +3111,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 40
-        },
-        {
           "enemyId": "thralls",
           "aggroPct": 50
         },
@@ -3179,10 +3139,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 45
-        },
-        {
           "enemyId": "thralls",
           "aggroPct": 50
         }
@@ -3206,10 +3162,6 @@
       "isTown": false,
       "hasShop": false,
       "mobs": [
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 50
-        },
         {
           "enemyId": "thralls",
           "aggroPct": 50
@@ -3239,10 +3191,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 50
-        },
-        {
           "enemyId": "thralls",
           "aggroPct": 50
         },
@@ -3271,10 +3219,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 45
-        },
-        {
           "enemyId": "wraiths",
           "aggroPct": 55
         },
@@ -3302,10 +3246,6 @@
       "isTown": false,
       "hasShop": false,
       "mobs": [
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 50
-        },
         {
           "enemyId": "thralls",
           "aggroPct": 55
@@ -3341,10 +3281,6 @@
         {
           "enemyId": "wraiths",
           "aggroPct": 55
-        },
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 50
         }
       ],
       "actions": {
@@ -3373,10 +3309,6 @@
         {
           "enemyId": "thralls",
           "aggroPct": 55
-        },
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 45
         }
       ],
       "actions": {
@@ -3405,10 +3337,6 @@
         {
           "enemyId": "thralls",
           "aggroPct": 60
-        },
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 50
         }
       ],
       "actions": {
@@ -3430,10 +3358,6 @@
       "isTown": false,
       "hasShop": false,
       "mobs": [
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 55
-        },
         {
           "enemyId": "wraiths",
           "aggroPct": 60
@@ -3458,10 +3382,6 @@
       "isTown": false,
       "hasShop": false,
       "mobs": [
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 55
-        },
         {
           "enemyId": "thralls",
           "aggroPct": 60
@@ -3490,10 +3410,6 @@
       "isTown": false,
       "hasShop": false,
       "mobs": [
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 60
-        },
         {
           "enemyId": "thralls",
           "aggroPct": 60
@@ -3525,10 +3441,6 @@
         {
           "enemyId": "thralls",
           "aggroPct": 65
-        },
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 55
         }
       ],
       "actions": {
@@ -3557,10 +3469,6 @@
         {
           "enemyId": "thralls",
           "aggroPct": 70
-        },
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 60
         }
       ],
       "actions": {
@@ -3605,10 +3513,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 65
-        },
-        {
           "enemyId": "thralls",
           "aggroPct": 65
         },
@@ -3636,10 +3540,6 @@
       "isTown": false,
       "hasShop": false,
       "mobs": [
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 70
-        },
         {
           "enemyId": "thralls",
           "aggroPct": 70
@@ -3669,10 +3569,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 70
-        },
-        {
           "enemyId": "thralls",
           "aggroPct": 70
         },
@@ -3700,10 +3596,6 @@
       "isTown": false,
       "hasShop": false,
       "mobs": [
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 75
-        },
         {
           "enemyId": "thralls",
           "aggroPct": 75
@@ -3733,10 +3625,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 80
-        },
-        {
           "enemyId": "thralls",
           "aggroPct": 80
         },
@@ -3765,10 +3653,6 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "white_horseman",
-          "aggroPct": 85
-        },
-        {
           "enemyId": "thralls",
           "aggroPct": 85
         },
@@ -3796,10 +3680,6 @@
       "isTown": false,
       "hasShop": false,
       "mobs": [
-        {
-          "enemyId": "white_horseman",
-          "aggroPct": 90
-        },
         {
           "enemyId": "thralls",
           "aggroPct": 90

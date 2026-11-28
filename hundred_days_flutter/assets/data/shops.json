@@ -244,10 +244,126 @@
     "goldFindMultiplier": 1
   },
   {
+    "id": "ualla_back_room",
+    "locationId": 56,
+    "merchantName": "The Back Room at Ualla",
+    "stock": [
+      {
+        "itemId": "dried_rations",
+        "maxQuantity": 4
+      },
+      {
+        "itemId": "hunters_jerky",
+        "maxQuantity": 2
+      },
+      {
+        "itemId": "healing_potion",
+        "maxQuantity": 2
+      },
+      {
+        "itemId": "smoke_bomb",
+        "maxQuantity": 2
+      },
+      {
+        "itemId": "flash_powder",
+        "maxQuantity": 1
+      }
+    ],
+    "goldFindMultiplier": 1
+  },
+  {
+    "id": "yichesny_granary",
+    "locationId": 64,
+    "merchantName": "The Yichesny Granary",
+    "stock": [
+      {
+        "itemId": "dried_rations",
+        "maxQuantity": 5
+      },
+      {
+        "itemId": "hearty_meal",
+        "maxQuantity": 2
+      },
+      {
+        "itemId": "healing_potion",
+        "maxQuantity": 2
+      },
+      {
+        "itemId": "spirit_tonic",
+        "maxQuantity": 1
+      },
+      {
+        "itemId": "holy_water",
+        "maxQuantity": 1
+      }
+    ],
+    "goldFindMultiplier": 1
+  },
+  {
+    "id": "guds_stable",
+    "locationId": 70,
+    "merchantName": "Gud, Who Has a Stable",
+    "stock": [
+      {
+        "itemId": "dried_rations",
+        "maxQuantity": 3
+      },
+      {
+        "itemId": "hunters_jerky",
+        "maxQuantity": 4
+      },
+      {
+        "itemId": "warm_cloak",
+        "maxQuantity": 1
+      },
+      {
+        "itemId": "travelers_pack",
+        "maxQuantity": 1
+      }
+    ],
+    "goldFindMultiplier": 1
+  },
+  {
+    "id": "shishys_tavern",
+    "locationId": 92,
+    "merchantName": "Shishy's Tavern",
+    "stock": [
+      {
+        "itemId": "dried_rations",
+        "maxQuantity": 3
+      },
+      {
+        "itemId": "hearty_meal",
+        "maxQuantity": 3
+      },
+      {
+        "itemId": "greater_healing_potion",
+        "maxQuantity": 1
+      },
+      {
+        "itemId": "battle_draught",
+        "maxQuantity": 2
+      },
+      {
+        "itemId": "spirit_tonic",
+        "maxQuantity": 2
+      }
+    ],
+    "goldFindMultiplier": 1
+  },
+  {
     "id": "nabis_vaults",
     "locationId": 100,
     "merchantName": "The Nabis Vaults",
     "stock": [
+      {
+        "itemId": "dried_rations",
+        "maxQuantity": 5
+      },
+      {
+        "itemId": "hunters_jerky",
+        "maxQuantity": 3
+      },
       {
         "itemId": "greater_healing_potion",
         "maxQuantity": 3

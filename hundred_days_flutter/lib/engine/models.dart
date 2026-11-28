@@ -2,6 +2,8 @@
 /// files in assets/data; runtime state is mutable and owned by the engines.
 library;
 
+import 'balance.dart';
+
 typedef Json = Map<String, dynamic>;
 
 T _enumFromId<T>(List<T> values, String Function(T) id, Object? raw, T fallback) {
@@ -700,7 +702,8 @@ class DialogueEventTrigger {
     : type = j['type'] as String,
       payload = (j['payload'] as String?) ?? '';
 
-  /// combat | item_gain | status_effect | unlock_location
+  /// combat | item_gain | status_effect | unlock_location | reveal_paths |
+  /// quest_fail | quest_hold (the quest scene may be revisited later)
   final String type;
   final String payload;
 }
@@ -1067,6 +1070,7 @@ class QuestVariant {
       stakes = (_m(j['stakes'])['level'] as String?) ?? 'low',
       completeLoyalty = _d(_m(_m(j['stakes'])['onComplete'])['loyalty'], 5),
       completeMorale = _d(_m(_m(j['stakes'])['onComplete'])['morale']),
+      completeCompanionXp = _i(_m(_m(j['stakes'])['onComplete'])['companionXp']),
       completeFlags = {
         ..._sl(_m(_m(j['stakes'])['onComplete'])['flags']),
         ..._sl(j['completionFlags']),
@@ -1087,8 +1091,12 @@ class QuestVariant {
   final String id, companionId, title, stakes, failType, failNarrative;
   final String? recruitHint, failEpilogueFlag, epilogueComplete, epilogueFailedDeparted;
   final double completeLoyalty, completeMorale, stepFailLoyalty, failAmount;
+  final int completeCompanionXp;
   final Set<String> completeFlags;
   final List<QuestStep> steps;
+
+  /// Still winnable by someone standing at [loc].
+  bool openAt(int loc) => (steps.first.maxLocationId ?? steps.first.locationId) >= loc;
 }
 
 enum QuestStatus {
@@ -1672,6 +1680,7 @@ class GameState {
       consecutiveStormDays = _i(j['consecutiveStormDays']),
       consecutiveCombatDays = _i(j['consecutiveCombatDays']),
       consecutiveLowMorale = _i(j['consecutiveLowMorale']),
+      fatigue = _i(j['fatigue']),
       quests = [
         for (final q in _ml(j['quests']))
           if (content.questVariant(q['variantId'] as String) case final QuestVariant v)
@@ -1752,8 +1761,22 @@ class GameState {
   void changeMorale(double delta) => morale = (morale + delta).clamp(0, 100).toDouble();
   void changeReputation(double delta) => reputation = (reputation + delta).clamp(0, 100).toDouble();
 
+  /// Fatigue points, 0..GameBalance.maxFatigue. See [Rules.fatigueTier].
+  int fatigue = 0;
+  void changeFatigue(int delta) => fatigue = (fatigue + delta).clamp(0, GameBalance.maxFatigue);
+
+  /// The `fatigued` status is fatigue, not a timed effect.
   void addStatus(String id, int duration) {
-    if (!hasStatus(id)) statusEffects.add(StatusEffect(id, duration));
+    if (id == 'fatigued') {
+      changeFatigue(GameBalance.statusFatigue);
+    } else if (!hasStatus(id)) {
+      statusEffects.add(StatusEffect(id, duration));
+    }
+  }
+
+  void removeStatus(String id) {
+    if (id == 'fatigued') fatigue = 0;
+    statusEffects.removeWhere((e) => e.id == id);
   }
 
   Json toJson() => {
@@ -1794,6 +1817,7 @@ class GameState {
     'consecutiveStormDays': consecutiveStormDays,
     'consecutiveCombatDays': consecutiveCombatDays,
     'consecutiveLowMorale': consecutiveLowMorale,
+    'fatigue': fatigue,
     'quests': quests.map((q) => q.toJson()).toList(),
     'usedShortcutKeys': usedShortcutKeys.toList(),
     'revealedRumorIds': revealedRumorIds.toList(),

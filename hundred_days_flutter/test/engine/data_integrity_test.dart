@@ -17,12 +17,12 @@ void main() {
   group('counts', () {
     test('content totals match the shipped game', () {
       expect(d.items.length, 28);
-      expect(d.enemies.length, 17);
+      expect(d.enemies.length, 23);
       expect(d.companions.length, 12);
-      expect(d.dialogues.length, 201);
+      expect(d.dialogues.length, 234);
       expect(d.events.length, 38);
       expect(d.locations.length, 125);
-      expect(d.shops.length, 8);
+      expect(d.shops.length, 12);
     });
 
     test('ids are unique within each collection', () {

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../data/game_data.dart';
 import 'models.dart';
 import 'rng.dart';
+import 'rules.dart';
 
 /// Companion personal quests.
 abstract final class Quests {
@@ -13,13 +14,13 @@ abstract final class Quests {
     return null;
   }
 
-  /// Quest whose current step can be played at the player's location.
-  static ActiveQuest? here(GameState g) {
-    for (final q in g.quests) {
-      if (q.isActive && (q.step?.coversLocation(g.locationId) ?? false)) return q;
-    }
-    return null;
-  }
+  /// Quests whose current step can be played at the player's location.
+  static List<ActiveQuest> allHere(GameState g) => [
+    for (final q in g.quests)
+      if (q.isActive && (q.step?.coversLocation(g.locationId) ?? false)) q,
+  ];
+
+  static ActiveQuest? here(GameState g) => allHere(g).firstOrNull;
 
   static ActiveQuest? byDialogue(GameState g, String dialogueId) {
     for (final q in g.quests) {
@@ -47,7 +48,7 @@ abstract final class Quests {
     // Only offer quests whose first window has not already closed.
     final variants = GameData.instance
         .questVariantsFor(companionId)
-        .where((v) => (v.steps.first.maxLocationId ?? v.steps.first.locationId) >= g.locationId)
+        .where((v) => v.openAt(g.locationId))
         .toList();
     if (variants.isEmpty) return;
     final roll = nextMulberry32(g.rngState ^ imul32(companionId.length, 0x9e3779b1)).value;
@@ -60,7 +61,9 @@ abstract final class Quests {
     if (q.stepIndex < q.variant.steps.length) return;
     q.status = QuestStatus.completed;
     g.storyFlags.addAll(q.variant.completeFlags);
-    g.companionById(q.companionId)?.changeLoyalty(q.variant.completeLoyalty);
+    final companion = g.companionById(q.companionId);
+    companion?.changeLoyalty(q.variant.completeLoyalty);
+    if (companion != null) Rules.grantCompanionXp(companion, q.variant.completeCompanionXp);
     if (q.variant.completeMorale != 0) g.changeMorale(q.variant.completeMorale);
   }
 

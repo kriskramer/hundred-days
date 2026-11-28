@@ -857,5 +857,257 @@
       "quest_boss"
     ],
     "isBoss": false
+  },
+  {
+    "id": "alpha_dog",
+    "name": "One-Ear",
+    "description": "The grey brute who leads the dogs of Marblerock.",
+    "baseHP": 38,
+    "baseAttack": 9,
+    "baseDefense": 4,
+    "baseSpeed": 9,
+    "behavior": "aggressive",
+    "minLocationId": 20,
+    "physicalResistance": 0,
+    "xpReward": 24,
+    "goldReward": 0,
+    "scaleFactor": 1.1,
+    "abilities": [
+      {
+        "id": "worry",
+        "name": "Worry",
+        "probability": 0.25,
+        "damageMultiplier": 1.35,
+        "specialEffect": null
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": false,
+    "immuneToFlee": false,
+    "moraleDamageOnSight": 0,
+    "foodReward": 0,
+    "encounterTexts": [
+      "One-Ear walks out of the grass, unhurried. The rest of them sit down to watch."
+    ],
+    "defeatText": "One-Ear rolls over in the grass.",
+    "victoryText": "One-Ear shakes you off and walks away.",
+    "tags": [
+      "quest_boss",
+      "beast"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "wegums_courier",
+    "name": "Wegum's Courier",
+    "description": "One man, good horse, better blade.",
+    "baseHP": 52,
+    "baseAttack": 14,
+    "baseDefense": 7,
+    "baseSpeed": 10,
+    "behavior": "aggressive",
+    "minLocationId": 45,
+    "physicalResistance": 0.1,
+    "xpReward": 34,
+    "goldReward": 14,
+    "scaleFactor": 1.1,
+    "abilities": [
+      {
+        "id": "riposte",
+        "name": "Riposte",
+        "probability": 0.25,
+        "damageMultiplier": 1.4,
+        "specialEffect": null
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": false,
+    "immuneToFlee": false,
+    "moraleDamageOnSight": 0,
+    "foodReward": 0,
+    "encounterTexts": [
+      "The courier looks at the creek, then at the reeds, and draws. \"Wegum said there might be someone.\""
+    ],
+    "defeatText": "The courier lets go of the satchel.",
+    "victoryText": "The courier is in the saddle before you are on your feet.",
+    "tags": [
+      "quest_boss",
+      "humanoid"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "hired_blade",
+    "name": "Corl",
+    "description": "A hired blade who walks on the outside of his feet.",
+    "baseHP": 72,
+    "baseAttack": 18,
+    "baseDefense": 10,
+    "baseSpeed": 11,
+    "behavior": "opportunist",
+    "minLocationId": 66,
+    "physicalResistance": 0.1,
+    "xpReward": 45,
+    "goldReward": 12,
+    "scaleFactor": 1.1,
+    "abilities": [
+      {
+        "id": "second_knife",
+        "name": "Second Knife",
+        "probability": 0.3,
+        "damageMultiplier": 1.4,
+        "specialEffect": null
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": false,
+    "immuneToFlee": false,
+    "moraleDamageOnSight": 0,
+    "foodReward": 0,
+    "encounterTexts": [
+      "\"Nothing personal,\" says a voice at your shoulder. \"Forty gold.\""
+    ],
+    "defeatText": "Corl sits down against a rock, carefully.",
+    "victoryText": "\"Manners,\" says Corl, and cuts your purse strings.",
+    "tags": [
+      "quest_boss",
+      "humanoid"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "highwaymen",
+    "name": "Highwaymen",
+    "description": "The armed riders who patrol the East Senin Road and keep its travelers safe. Thieves and cutthroats are their business.",
+    "baseHP": 34,
+    "baseAttack": 10,
+    "baseDefense": 6,
+    "baseSpeed": 7,
+    "behavior": "aggressive",
+    "minLocationId": 1,
+    "scaleFactor": 1.15,
+    "abilities": [
+      {
+        "id": "lance_charge",
+        "name": "Lance Charge",
+        "probability": 0.25,
+        "damageMultiplier": 1.6,
+        "specialEffect": null
+      },
+      {
+        "id": "confiscate",
+        "name": "Confiscate",
+        "probability": 0.2,
+        "damageMultiplier": 0.4,
+        "specialEffect": "steal_gold",
+        "effectMagnitude": 10
+      }
+    ],
+    "physicalResistance": 0.1,
+    "moraleDamageOnSight": 4,
+    "xpReward": 24,
+    "goldReward": 12,
+    "foodReward": 1,
+    "encounterTexts": [
+      "\"In the name of the Road, stand where you are.\"",
+      "Three riders in grey cloaks fan out across the road. Their captain already has your description."
+    ],
+    "defeatText": "The patrol breaks and rides for help. They will remember you.",
+    "victoryText": "The Highwaymen drag you to the verge and leave you there as a warning.",
+    "tags": [
+      "humanoid",
+      "no_roam",
+      "highwaymen"
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": false,
+    "immuneToFlee": false,
+    "isBoss": false
+  },
+  {
+    "id": "town_guard",
+    "name": "Town Guard",
+    "description": "Local watchmen with a spear, a whistle, and long memories for faces.",
+    "baseHP": 28,
+    "baseAttack": 9,
+    "baseDefense": 6,
+    "baseSpeed": 5,
+    "behavior": "defensive",
+    "minLocationId": 1,
+    "scaleFactor": 1.15,
+    "abilities": [
+      {
+        "id": "spear_thrust",
+        "name": "Spear Thrust",
+        "probability": 0.3,
+        "damageMultiplier": 1.4,
+        "specialEffect": null
+      }
+    ],
+    "physicalResistance": 0.05,
+    "moraleDamageOnSight": 2,
+    "xpReward": 18,
+    "goldReward": 6,
+    "foodReward": 0,
+    "encounterTexts": [
+      "A whistle shrills. \"Thief! Hold there!\"",
+      "Two guards close in from either side of the lane."
+    ],
+    "defeatText": "The guards fall back to wait for more of their number. You do not wait with them.",
+    "victoryText": "The guards beat you senseless and leave you in the gutter outside the walls.",
+    "tags": [
+      "humanoid",
+      "no_roam"
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": false,
+    "immuneToFlee": false,
+    "isBoss": false
+  },
+  {
+    "id": "angry_mark",
+    "name": "Your Mark",
+    "description": "The person you robbed, and whoever they could find to help.",
+    "baseHP": 20,
+    "baseAttack": 7,
+    "baseDefense": 3,
+    "baseSpeed": 5,
+    "behavior": "opportunist",
+    "minLocationId": 1,
+    "scaleFactor": 1.15,
+    "abilities": [
+      {
+        "id": "cudgel",
+        "name": "Cudgel",
+        "probability": 0.3,
+        "damageMultiplier": 1.3,
+        "specialEffect": null
+      }
+    ],
+    "physicalResistance": 0,
+    "moraleDamageOnSight": 1,
+    "xpReward": 10,
+    "goldReward": 4,
+    "foodReward": 0,
+    "encounterTexts": [
+      "\"That was mine!\" They are not alone.",
+      "Your mark comes at you with a cudgel and two angry friends."
+    ],
+    "defeatText": "Your mark and their friends limp off, cursing you.",
+    "victoryText": "They take back what was theirs, and a good deal of you besides.",
+    "tags": [
+      "humanoid",
+      "no_roam"
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": false,
+    "immuneToFlee": false,
+    "isBoss": false
   }
 ]

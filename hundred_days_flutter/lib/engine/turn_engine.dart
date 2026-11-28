@@ -120,6 +120,7 @@ class TurnEngine {
     turn.phase = TurnPhase.samplingEvents;
     _queueEvents();
     _maybeLocationAmbush(action.action);
+    _maybeHighwaymenPatrol(action.action);
     _processQueue();
     _changed();
   }
@@ -295,7 +296,14 @@ class TurnEngine {
     }
 
     final quest = Quests.byDialogue(g, o.dialogueId);
-    if (quest != null) Quests.advance(g, quest);
+    if (quest != null) {
+      if (o.eventTriggers.any((t) => t.type == 'quest_fail')) {
+        final text = Quests.fail(g, quest);
+        if (text.isNotEmpty) lines.add(text);
+      } else if (!o.eventTriggers.any((t) => t.type == 'quest_hold')) {
+        Quests.advance(g, quest);
+      }
+    }
 
     GameEvent? fight;
     for (final t in o.eventTriggers) {
@@ -306,6 +314,13 @@ class TurnEngine {
           lines.add(reason == null ? 'You receive $item.' : 'You cannot carry $item.');
         case 'status_effect':
           g.addStatus(t.payload, 3);
+        case 'reveal_paths':
+          final found = Rules.revealPaths(g);
+          lines.add(
+            found == 0
+                ? 'There are no more hidden paths ahead that you do not know.'
+                : 'Hidden paths ahead are marked on your map: $found.',
+          );
         case 'combat':
           fight = GameEvent(
             id: 'dialogue_combat_${o.dialogueId}',
@@ -455,6 +470,7 @@ class TurnEngine {
       g.consecutiveForcedMarches = math.max(0, g.consecutiveForcedMarches - decay);
       g.consecutiveStormDays = math.max(0, g.consecutiveStormDays - decay);
     }
+    _recoverFatigue(a);
     switch (a.action) {
       case PlayerAction.move:
         _move(a);
@@ -471,6 +487,26 @@ class TurnEngine {
       case PlayerAction.trade || PlayerAction.talk || PlayerAction.fight:
         break; // Resolved outside the turn.
     }
+  }
+
+  /// A day's work or rest before the action itself. Hunting adds its fatigue
+  /// in [_hunt].
+  void _recoverFatigue(TurnAction a) {
+    // Too tired to hunt means foraging, which recovers like any other day.
+    final hunting = a.action == PlayerAction.hunt && a.hunt && a.quest == null && Rules.canHunt(g);
+    if (hunting) return;
+    final atInn = a.action == PlayerAction.rest && a.atInn && g.gold >= GameBalance.innGoldCost;
+    final before = Rules.fatigueTier(g);
+    if (atInn) {
+      g.fatigue = 0;
+    } else {
+      g.changeFatigue(
+        -(a.action == PlayerAction.rest || a.action == PlayerAction.camp
+            ? GameBalance.restFatigueRecovery
+            : GameBalance.dailyFatigueRecovery),
+      );
+    }
+    if (before > 0 && Rules.fatigueTier(g) == 0) _log('The weariness has left your legs.');
   }
 
   void _move(TurnAction a) {
@@ -509,7 +545,9 @@ class TurnEngine {
       }
     } else if (shortcut == null) {
       if (a.forcedMarch) {
-        if (!Rules.canForceMarch(g)) {
+        if (Rules.isExhausted(g)) {
+          _log('You are too exhausted to force march. Moving at normal pace.');
+        } else if (!Rules.canForceMarch(g)) {
           _log('Not enough food to force march. Moving at normal pace.');
         } else if (weather == WeatherType.severe) {
           _log('The storm forces you to a crawl.');
@@ -646,8 +684,13 @@ class TurnEngine {
       }
     }
 
+    var hunting = a.hunt;
+    if (hunting && !Rules.canHunt(g)) {
+      _log('You are too exhausted to hunt, so you forage close to camp instead.');
+      hunting = false;
+    }
     final yieldMod = GameData.instance.location(g.locationId).huntYield ?? 1.0;
-    final base = a.hunt ? 2 + (random() * 4).floor() : 1 + (random() * 3).floor();
+    final base = hunting ? 2 + (random() * 4).floor() : 1 + (random() * 3).floor();
     var gained = math.max(0, (base * yieldMod).round()).toDouble();
     switch (g.moraleTier) {
       case MoraleTier.inspired:
@@ -674,11 +717,37 @@ class TurnEngine {
         food: net,
         xp: 3,
         narrative:
-            'You spend the day ${a.hunt ? 'hunting' : 'foraging'}. $desc'
+            'You spend the day ${hunting ? 'hunting' : 'foraging'}. $desc'
             'Net food: ${net >= 0 ? '+' : ''}${net.toStringAsFixed(1)}.',
       ),
     );
+    if (hunting) _huntToll();
     _maybeHazardAmbush(PlayerAction.hunt);
+  }
+
+  /// The price of a long day's chase: fatigue always, sometimes an injury.
+  void _huntToll() {
+    final before = Rules.fatigueTier(g);
+    g.changeFatigue(GameBalance.huntFatigue);
+    final after = Rules.fatigueTier(g);
+    if (after > before) {
+      _log(
+        after == 2
+            ? 'You are exhausted. Rest before you hunt or force march again.'
+            : 'The chase leaves you fatigued.',
+      );
+    }
+    if (random() >= GameBalance.huntInjuryChance) return;
+    final danger = GameData.instance.region(g.locationId).dangerLevel;
+    final damage = 3 + (random() * (danger + 3)).floor();
+    const mishaps = [
+      'You turn an ankle on loose stones mid-chase',
+      'A cornered animal gores you before it falls',
+      'You slide down a bank into the brambles',
+      'A branch whips back and opens your brow',
+    ];
+    final text = mishaps[(random() * mishaps.length).floor()];
+    _addDelta(StatDelta('hunt_injury', health: -damage, narrative: '$text (−$damage HP).'));
   }
 
   void _steal() {
@@ -690,10 +759,10 @@ class TurnEngine {
           'steal_failure',
           reputation: -10,
           morale: -5,
-          narrative:
-              'Caught! You tried to steal but were spotted and chased away. Your reputation suffers.',
+          narrative: 'Caught! You tried to steal but were spotted. Your reputation suffers.',
         ),
       );
+      _maybeTheftFight(caught: true);
       return;
     }
     int coins() => 5 + (random() * 11).floor();
@@ -722,6 +791,71 @@ class TurnEngine {
         narrative:
             'You silently picked a pocket and $reward '
             'Your stealing skill rose to ${g.stats.stealing}.',
+      ),
+    );
+    _maybeTheftFight(caught: false);
+  }
+
+  /// Someone comes after a thief: the Highwaymen on the East Senin Road,
+  /// guards where people live, otherwise the mark and their friends.
+  void _maybeTheftFight({required bool caught}) {
+    final chance = caught ? GameBalance.stealFightChanceCaught : GameBalance.stealFightChanceClean;
+    if (random() >= chance) return;
+    final loc = GameData.instance.location(g.locationId);
+    final settled = loc.isTown || loc.type == 'settlement';
+    final String enemy, name, text;
+    if (Rules.onHighwaymenRoad(g) && random() < GameBalance.highwaymenTheftShare) {
+      (enemy, name, text) = (
+        'highwaymen',
+        'Highwaymen',
+        'Hooves on the road. A Highwaymen patrol heard the shouting and rides you down.',
+      );
+    } else if (settled) {
+      (enemy, name, text) = (
+        'town_guard',
+        'Town Guard',
+        'The town guard blocks your way, hands on their swords.',
+      );
+    } else {
+      (enemy, name, text) = (
+        'angry_mark',
+        'Your Mark',
+        caught
+            ? 'Your mark is not the running kind. They come at you, and their friends come too.'
+            : 'Your mark notices the lightness of their purse and comes back for you.',
+      );
+    }
+    _log(text);
+    _turn!.eventsQueue.insert(
+      0,
+      GameEvent(
+        id: 'theft_fight_${enemy}_day${g.dayNumber}',
+        type: EventType.combat,
+        name: name,
+        description: text,
+        repeatable: true,
+        tags: ['combat', 'theft_fight', 'spawn:$enemy'],
+      ),
+    );
+  }
+
+  /// The Highwaymen guard the East Senin Road from people with a bad name.
+  void _maybeHighwaymenPatrol(PlayerAction action) {
+    if (action != PlayerAction.move || g.isComplete) return;
+    if (_turn!.eventsQueue.any((e) => e.isCombat) || Rules.bossNearby(g)) return;
+    final chance = Rules.highwaymenPatrolChance(g);
+    if (chance <= 0 || random() >= chance) return;
+    const text = 'A Highwaymen patrol knows your face. They mean to stop you here.';
+    _log(text);
+    _turn!.eventsQueue.insert(
+      0,
+      GameEvent(
+        id: 'highwaymen_patrol_day${g.dayNumber}',
+        type: EventType.combat,
+        name: 'Highwaymen',
+        description: text,
+        repeatable: true,
+        tags: const ['combat', 'highwaymen_patrol', 'spawn:highwaymen'],
       ),
     );
   }
@@ -954,6 +1088,7 @@ class TurnEngine {
       if (!g.dreadActive) _log('A creeping dread settles in. Time is running short.');
     }
     g.dreadActive = dread;
+    morale -= Rules.fatigueTier(g) * GameBalance.fatigueMoralePerTier;
     final regen = g.companions.fold(0, (s, c) => s + c.def.passive.healthRegenPerTurn);
     _addDelta(
       StatDelta(
@@ -1140,7 +1275,7 @@ class TurnEngine {
     for (final id in d.statusEffectsAdded) {
       g.addStatus(id, 3);
     }
-    g.statusEffects.removeWhere((e) => d.statusEffectsRemoved.contains(e.id));
+    d.statusEffectsRemoved.forEach(g.removeStatus);
     d.companionLoyalty.forEach((id, v) => g.companionById(id)?.changeLoyalty(v));
   }
 

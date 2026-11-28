@@ -277,9 +277,9 @@ class GameController extends ChangeNotifier {
       if (slot.locationId != game.locationId) continue;
       if (Narrative.canShowNpcSlot(game, slot)) add(slot.dialogueId);
     }
-    final quest = Quests.here(game);
-    final questDialogue = quest?.step?.dialogueId;
-    if (questDialogue != null) add(questDialogue, steal: false);
+    for (final quest in Quests.allHere(game)) {
+      if (quest.step?.dialogueId case final String id) add(id, steal: false);
+    }
     return out;
   }
 

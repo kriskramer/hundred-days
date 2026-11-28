@@ -133,7 +133,10 @@ class EnemyCombatant extends Combatant {
   }) {
     final level = def.fixedStats ? 0 : playerLevel;
     double product(double Function(BossAdvantage a) f) => advantages.fold(1.0, (m, a) => m * f(a));
-    final stun = advantages.fold(0, (s, a) => s + a.stunRounds);
+    final stun = math.min(
+      GameBalance.maxBossStunRounds,
+      advantages.fold(0, (s, a) => s + a.stunRounds),
+    );
     final boss = EnemyCombatant._(
       def,
       hp:
@@ -236,7 +239,13 @@ abstract final class Encounters {
     // No mob table here: draw the toughest ordinary foe native to this depth.
     final native =
         data.enemies
-            .where((e) => !e.isBoss && e.id != 'deserter_soldier' && e.minLocationId <= loc)
+            .where(
+              (e) =>
+                  !e.isBoss &&
+                  !e.tags.contains('quest_boss') &&
+                  !e.tags.contains('no_roam') &&
+                  e.minLocationId <= loc,
+            )
             .toList()
           ..sort((a, b) => b.minLocationId.compareTo(a.minLocationId));
     final pool = native.take(3).toList();
@@ -252,9 +261,9 @@ class CombatEngine {
       name: 'You',
       hp: game.health,
       maxHp: game.stats.maxHealth,
-      attack: game.stats.attack + bonuses.attackBonus,
+      attack: game.stats.attack + bonuses.attackBonus - Rules.fatigueAttackPenalty(game),
       defense: game.stats.defense + bonuses.defenseBonus,
-      speed: game.stats.speed + bonuses.speedBonus,
+      speed: game.stats.speed + bonuses.speedBonus - Rules.fatigueSpeedPenalty(game),
     );
     _immuneToTerrify = bonuses.immuneToTerrify;
     _unholyAttack = bonuses.unholyAttackBonus;
@@ -489,7 +498,7 @@ class CombatEngine {
     }
     if (fx.clearsStatusEffect != null && target is! HealCompanion) {
       player.effects.removeWhere((e) => e.id == fx.clearsStatusEffect);
-      game.statusEffects.removeWhere((e) => e.id == fx.clearsStatusEffect);
+      game.removeStatus(fx.clearsStatusEffect!);
     }
     if (fx.grantsStatusEffect != null) {
       game.addStatus(fx.grantsStatusEffect!, fx.statusDurationTurns);

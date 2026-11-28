@@ -280,7 +280,13 @@ class CharacterSheet extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (g.statusEffects.isEmpty)
+              if (g.fatigue > 0)
+                _pair(
+                  Rules.fatigueLabel(g),
+                  'fatigue ${g.fatigue}/${GameBalance.maxFatigue}'
+                  '${Rules.fatigueTier(g) > 0 ? ' · −${Rules.fatigueAttackPenalty(g)} atk, −${Rules.fatigueSpeedPenalty(g)} spd' : ''}',
+                ),
+              if (g.statusEffects.isEmpty && g.fatigue == 0)
                 Text(
                   'No active conditions.',
                   style: AppText.body(14, color: AppColors.mist, italic: true),
@@ -421,7 +427,7 @@ class CompanionSheet extends StatelessWidget {
                   Text(q.variant.recruitHint!, style: AppText.body(14, italic: true)),
                 if (q.isActive && q.step != null)
                   Text(
-                    'Next: locations ${q.step!.locationId}–${q.step!.maxLocationId ?? q.step!.locationId}',
+                    '${q.step!.label ?? 'Next'}: locations ${q.step!.locationId}–${q.step!.maxLocationId ?? q.step!.locationId}',
                     style: AppText.display(11, color: AppColors.gold),
                   ),
               ],

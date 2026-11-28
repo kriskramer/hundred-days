@@ -88,10 +88,10 @@ void main() {
       }
     });
 
-    test('companions without authored quests get none', () {
+    test('a companion id with no authored quests gets none', () {
       final g = newGame(1);
       placeAt(g, 5);
-      Quests.onRecruited(g, 'rex_the_dog');
+      Quests.onRecruited(g, 'nobody_at_all');
       expect(g.quests, isEmpty);
     });
 

@@ -38,6 +38,16 @@
           "minReputation": 68
         },
         "hp": 0.82
+      },
+      {
+        "id": "warchief_pack",
+        "label": "The dogs of Marblerock",
+        "text": "Grey shapes pour over the parapet behind the Warchief. One of them has one ear. None of his orcs are coming.",
+        "conditions": {
+          "requiredFlag": "rex_pack_bridge"
+        },
+        "noReinforcements": true,
+        "attack": 0.9
       }
     ]
   },
@@ -182,6 +192,34 @@
         },
         "stunRounds": 1,
         "attack": 0.9
+      },
+      {
+        "id": "horseman_song",
+        "label": "His men have gone home",
+        "text": "He raises a hand to bring up the fallen. Nobody comes. They have heard their verse.",
+        "conditions": {
+          "requiredFlag": "jenn_song_sung"
+        },
+        "hp": 0.86
+      },
+      {
+        "id": "horseman_list",
+        "label": "You are not on the list",
+        "text": "The Horseman unrolls a paper, and looks at it, and looks at you. There is ash on the edge of it.",
+        "conditions": {
+          "requiredFlag": "mira_list_burned"
+        },
+        "stunRounds": 1
+      },
+      {
+        "id": "horseman_believes_dead",
+        "label": "He believes you are dead",
+        "text": "Corl told it well. The Horseman has you down as collected, and is slow to see his error.",
+        "conditions": {
+          "requiredFlag": "scar_believed_dead"
+        },
+        "stunRounds": 1,
+        "attack": 0.94
       }
     ]
   },
@@ -275,6 +313,82 @@
         "attack": 0.86,
         "defense": 0.88,
         "stunRounds": 1
+      },
+      {
+        "id": "roachak_page",
+        "label": "The sentence he never learned",
+        "text": "You say it, all of it, and Roachak's hands come open like a child's.",
+        "conditions": {
+          "requiredFlag": "velma_page_learned"
+        },
+        "resistance": 0.5,
+        "hp": 0.93
+      },
+      {
+        "id": "roachak_vesna",
+        "label": "No mortar",
+        "text": "Under the steps there is a course with no mortar. You put your shoulder to it. They had said it was fine.",
+        "conditions": {
+          "requiredFlag": "mira_vesna_castle"
+        },
+        "defense": 0.9
+      },
+      {
+        "id": "roachak_dead",
+        "label": "A dead traveler",
+        "text": "Corl reported you dead at the Wall. Roachak has had nobody watching the gate for you.",
+        "conditions": {
+          "requiredFlag": "scar_believed_dead"
+        },
+        "attack": 0.93
+      },
+      {
+        "id": "roachak_ivan",
+        "label": "Reliable",
+        "text": "Ivan puts himself where the blow is going to be. He was offered eighty to be elsewhere.",
+        "conditions": {
+          "requiredFlag": "ivan_stays",
+          "requiredCompanionId": "ivan"
+        },
+        "attack": 0.9
+      },
+      {
+        "id": "roachak_parliament",
+        "label": "The doors were left unlatched",
+        "text": "Every lamp in the hall goes out at once. All round you, in the walls, there is a sound like rain.",
+        "conditions": {
+          "requiredFlag": "ick_parliament_friend"
+        },
+        "stunRounds": 1,
+        "defense": 0.94
+      },
+      {
+        "id": "roachak_adela",
+        "label": "The way Adela came out",
+        "text": "You come up under the altar steps, through a gap that a starving woman made.",
+        "conditions": {
+          "requiredFlag": "ick_cell_way"
+        },
+        "stunRounds": 1
+      },
+      {
+        "id": "roachak_stone",
+        "label": "The wrong stone",
+        "text": "You put the wrong stone in, and everything starts to come out.",
+        "conditions": {
+          "requiredFlag": "glub_stone_carried"
+        },
+        "hp": 0.88
+      },
+      {
+        "id": "roachak_drum",
+        "label": "Nobody on the wall",
+        "text": "From outside, very faintly, there is a drum. The last of the guards leaves a note.",
+        "conditions": {
+          "requiredFlag": "glub_altar_guard"
+        },
+        "noReinforcements": true,
+        "attack": 0.95
       }
     ]
   }

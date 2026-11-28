@@ -34,7 +34,7 @@ The constants are in `balance.dart`. `dart run tool/boss_sim.dart [tier]` (insid
 
 ### Boss advantages
 
-An advantage is a row in `assets/data/bossAdvantages.json` (27 rows over the four bosses). It applies when its conditions pass (`Rules.advantagesAgainst`). Conditions are `requiredCompanionId` (companion in the party), `requiredFlag`, `requiredMet` (event already fired), `minReputation` and `maxReputation`. Several advantages can apply together: multipliers are multiplied, stun rounds are added, and `noReinforcements` turns off pack calls. The fight alert lists the advantages. Each boss's `hint` is given as an inn rumor.
+An advantage is a row in `assets/data/bossAdvantages.json` (39 rows over the four bosses). It applies when its conditions pass (`Rules.advantagesAgainst`). Conditions are `requiredCompanionId` (companion in the party), `requiredFlag`, `requiredMet` (event already fired), `minReputation` and `maxReputation`. Several advantages can apply together: multipliers are multiplied, stun rounds are added, and `noReinforcements` turns off pack calls. Total stun from all advantages is capped at `maxBossStunRounds` (4). The fight alert lists the advantages. Each boss's `hint` is given as an inn rumor. Thirteen of the rows need a flag set by a companion quest (section 13).
 
 | Boss (location) | Advantage (id) | Needs | Effect |
 | --- | --- | --- | --- |
@@ -42,6 +42,7 @@ An advantage is a row in `assets/data/bossAdvantages.json` (27 rows over the fou
 | | The camp Rex found (`warchief_camp`) | flag `rex_bandit_tip` | no reinforcements |
 | | Your name arrives first (`warchief_feared`) | reputation 30 or lower | no reinforcements |
 | | Bowmen from Sdrakam (`warchief_loved`) | reputation 68 or higher | HP x0.82 |
+| | The dogs of Marblerock (`warchief_pack`) | flag `rex_pack_bridge` | no reinforcements, attack x0.9 |
 | Lich of Vorishy (65) | Velma reads the binding (`lich_velma`) | companion `velma` | physical resistance x0.4, defense x0.9 |
 | | Lefty has the finger bone (`lich_lefty`) | companion `lefty_the_crook` | HP x0.82, attack x0.93 |
 | | Scarface took their money (`lich_scarface`) | companion `scarface` | stun 1 round |
@@ -55,7 +56,10 @@ An advantage is a row in `assets/data/bossAdvantages.json` (27 rows over the fou
 | | The road-god's name (`horseman_name`) | flag `saga_lights_complete` | physical resistance x0.3 |
 | | You boiled your water (`horseman_wells`) | flag `griselda_well_warning` | attack x0.9 |
 | | The dead speak for you (`horseman_dead`) | reputation 75 or higher | HP x0.85 |
+| | He believes you are dead (`horseman_believes_dead`) | flag `scar_believed_dead` | attack x0.94, stun 1 round |
 | | He takes you for his own (`horseman_kin`) | reputation 20 or lower | attack x0.9, stun 1 round |
+| | His men have gone home (`horseman_song`) | flag `jenn_song_sung` | HP x0.86 |
+| | You are not on the list (`horseman_list`) | flag `mira_list_burned` | stun 1 round |
 | Roachak (125) | Ick knows the walls (`roachak_ick`) | companion `ick_the_rat` | stun 2 rounds |
 | | Glubglub moved a stone (`roachak_glubglub`) | companion `glubglub_the_goblin` | HP x0.8 |
 | | His teacher has come (`roachak_velma`) | companion `velma` | physical resistance x0.2, attack x0.88 |
@@ -65,6 +69,14 @@ An advantage is a row in `assets/data/bossAdvantages.json` (27 rows over the fou
 | | Sylas's relic (`roachak_sylas`) | flag `sylas_partner` | attack x0.9 |
 | | Dain finishes the walk (`roachak_dain`) | companion `dain` and flag `dain_quest_complete` | HP x0.9 |
 | | Nobody told him about you (`roachak_nobody`) | reputation 35 to 65 | attack x0.86, defense x0.88, stun 1 round |
+| | The sentence he never learned (`roachak_page`) | flag `velma_page_learned` | physical resistance x0.5, HP x0.93 |
+| | No mortar (`roachak_vesna`) | flag `mira_vesna_castle` | defense x0.9 |
+| | A dead traveler (`roachak_dead`) | flag `scar_believed_dead` | attack x0.93 |
+| | Reliable (`roachak_ivan`) | flag `ivan_stays` and companion `ivan` | attack x0.9 |
+| | The doors were left unlatched (`roachak_parliament`) | flag `ick_parliament_friend` | stun 1 round, defense x0.94 |
+| | The way Adela came out (`roachak_adela`) | flag `ick_cell_way` | stun 1 round |
+| | The wrong stone (`roachak_stone`) | flag `glub_stone_carried` | HP x0.88 |
+| | Nobody on the wall (`roachak_drum`) | flag `glub_altar_guard` | no reinforcements, attack x0.95 |
 
 ### New Game+ tiers
 
@@ -83,6 +95,14 @@ Five tiers are in `assets/data/difficulty.json`. Tier 0 is the first journey. Vi
 - Aggro multiplies location and hazard ambush chances. Food cost multiplies the food cost of a move.
 - Shop prices apply to purchases only. The sale price is unchanged.
 - Health per turn is the base health tick before companion regeneration.
+
+### New Game+ reward
+
+Winning gives a stat bump and nothing else. The tier unlock above is separate. Each victory adds to the start of every later journey, counting up to 5 victories (`GameBalance.legacyMaxWins`):
+
+- Max health: `+5` per victory (`legacyMaxHealthPerWin`). The start is 100 HP plus up to 25, and the run starts at full health.
+- Attack: `+1` per victory (`legacyAttackPerWin`). The start is 8 plus up to 5.
+- The prologue shows the bonus below the tier picker once at least one victory is recorded (`Rules.legacyText`, `title_screen.dart`). After 5 victories the text adds "(the most it grows)".
 
 ## 2. Days, turns and movement
 
@@ -105,6 +125,15 @@ Starting values come from `assets/data/config.json` (`startingResources`) unless
 
 Food costs are scaled by a party multiplier (FLOWS section 3.1, "Move"). Companions cost food each day (`foodCostPerTurn`).
 
+### Hunting
+
+Hunt is the Hunt button beside Forage, offered in non-town locations. It yields 2 to 5 base food (Forage gives 1 to 3), multiplied by the location yield, with the same morale and companion bonuses and +3 XP. It costs:
+
+- Fatigue `+3` (`huntFatigue`). A hunt day does not recover fatigue (section 9).
+- A 30% chance (`huntInjuryChance`) of an injury of `3 + floor(random x (danger + 3))` HP, that is 3 plus 0 to (region danger + 2).
+
+Hunt days use the same ambush checks as forage (section 18). When fatigue is 6 or more (Exhausted), the Hunt button is disabled ("Too exhausted"), and a hunt request forages instead.
+
 ## 4. Morale tiers
 
 `MoraleTier.of(morale)`: `>= 85` inspired, `>= 65` steady, `>= 40` weary, `>= 20` desperate, otherwise broken. Start at 65 is **steady**.
@@ -126,6 +155,7 @@ Other morale rules:
 - Morale is raised per turn by companion `moralePerTurn` and item `moralePerTurn`, **unless** the turn was a forced march (`executedForcedMarch` gives 0 base recovery). Dread still applies after a forced march.
 - `consecutiveLowMorale` increases each turn that ends with morale below 30 (`_commitPending`). Three in a row sets the story flag `low_morale_streak`.
 - Luck for forced-march bonus steps is `luckThreshold = luckBase + luck/100 + item luckModifier + companion (luckModifier + movementBonus)` (`rules.dart`).
+- Fatigue costs morale each day: `2` per tier (`fatigueMoralePerTier`), so `-2` while fatigued and `-4` while exhausted (section 9).
 
 ## 5. Reputation tiers
 
@@ -147,6 +177,7 @@ Other reputation effects in code:
 - Travel chatter chance gets `+0.03` when reputation is `<= 25` or `>= 75` (`narrative.dart`).
 - Stealing: failure `-10`, success `-5` (section 16).
 - Victory with at least one enemy fled gives `+5` (`combat_engine.dart` `_end`).
+- Highwaymen patrol: a player with reputation below 40 can be ridden down on the East Senin Road (section 18).
 
 ## 6. Weather
 
@@ -175,9 +206,9 @@ Starting values are `PlayerStats` defaults in `models.dart`. They are not in `co
 | Stat | Start | What it does in code | Source |
 | --- | --- | --- | --- |
 | maxHealth | 100 | Health cap. +8 per level-up (automatic), +15 via Vitality. | `_offerLevelUp`, `submitLevelUpChoice` |
-| attack | 8 | Base player attack. +1 per level-up (automatic). +3 Strength, bard +1 (`bardAttackBonus`). Feeds damage (FLOWS section 6.5). | `CombatEngine` |
+| attack | 8 | Base player attack. +1 per level-up (automatic). +3 Strength, bard +1 (`bardAttackBonus`). Feeds damage (FLOWS section 6.5). Fatigue lowers it in combat (section 9). | `CombatEngine` |
 | defense | 4 | Reduces damage the player takes: `attack - defense x 0.5`. Companions use their own defense value. | `_damage` |
-| speed | 5 | Flee chance: `+0.05` per point of difference from the fastest enemy's speed (can be negative). Surprise-round chance: `0.04` per point the fastest enemy is faster. | `fleeChance`, constructor |
+| speed | 5 | Flee chance: `+0.05` per point of difference from the fastest enemy's speed (can be negative). Surprise-round chance: `0.04` per point the fastest enemy is faster. Fatigue lowers it in combat (section 9). | `fleeChance`, constructor |
 | endurance | 3 | **No mechanical effect.** Stored and serialised; no level-up choice offers it. | none |
 | perception | 3 | Shortcut visibility: a shortcut is known when `perception >= perceptionThreshold` or an innkeeper rumor was heard. Revealing items add +3 for this check. | `Rules.knowsShortcut` |
 | leadership | 2 | Rally morale: `10 + 2 x leadership` (`rallyBaseMoraleGain`, `rallyLeadershipMultiplier`). | `_rally` |
@@ -212,20 +243,43 @@ Level-up choices in the Flutter asset file (`assets/data/config.json`):
 
 The TypeScript `src/data/config.json` lists only the first seven (no Insight). See TODO in section 22.
 
+Fighting the danger at a location by choice costs no day, only health. It is the main way to gain XP.
+
 XP sources: enemy `xpReward` per defeated enemy, `+5` per enemy that fled (`_end`), hunt `+3`, rally `+5`, successful steal `+4`, dialogue `xpGained`.
 
 ## 9. Status effects
 
-Status effects are `StatusEffect` (id, durationTurns). Events and injuries add a status for 3 turns (`addStatus(id, 3)`). Items use their own `statusDurationTurns` (default 3). Each turn's cleanup decrements every duration and removes those at 0.
+Status effects are `StatusEffect` (id, durationTurns). Events and injuries add a status for 3 turns (`addStatus(id, 3)`). The id `fatigued` is the exception: it adds fatigue instead (see Fatigue below). Items use their own `statusDurationTurns` (default 3). Each turn's cleanup decrements every duration and removes those at 0.
 
 | Id | Set by | Mechanical effect in engine | Cleared by |
 | --- | --- | --- | --- |
 | `in_storm` | Event `weather_storm_rolls_in` (also sets weather to severe) | When it expires and weather is severe, weather becomes neutral. Events use it as a condition (`weather_clears` requires it; `weather_storm_rolls_in` forbids it). Sets flag `storm_recently` on the turn. | Event `weather_clears`; expiry |
-| `fatigued` | Event `bad_dream` (morale -8) | **No engine effect.** Only visible to conditions. | Item `spirit_tonic` (road or combat) |
+| `fatigued` | Event `bad_dream` (morale -8) | **Adds 3 fatigue** (`statusFatigue`). Not a timed status. | Item `spirit_tonic` (road or combat) sets fatigue to 0 |
 | `wounded` | Combat in which the player loses more than 40 HP (`lost > 40`) | **No engine effect.** Only visible to conditions. | Item `greater_healing_potion` (road or combat) |
 | `well_fed` | Item `hearty_meal` (grants, 3 turns) | **No engine effect.** Only visible to conditions. | none |
 
 Other "status-like" effects exist only inside combat (`CombatEffect`): `stunned`, `terrified`, `shield_wall`, `attack_buffed`, `defense_buffed`, `speed_buffed`. They are described in [FLOWS.md](FLOWS.md).
+
+### Fatigue
+
+Fatigue is a count from 0 to 9 (`GameState.fatigue`, `maxFatigue`), saved with the run. Its tiers are set in `Rules.fatigueTier`:
+
+| Tier | Fatigue | Combat | Morale per day |
+| --- | --- | --- | --- |
+| Rested | 0 to 2 | none | none |
+| Fatigued | 3 to 5 | attack -2, speed -2 | -2 |
+| Exhausted | 6 to 9 | attack -4, speed -4 | -4 |
+
+- The combat penalties are set when a fight starts, and apply to the player only (`CombatEngine` constructor). Companions are not affected.
+- Exhausted: no hunting (a hunt request forages instead) and no forced march. The move covers 1 location: "You are too exhausted to force march. Moving at normal pace."
+- Fatigue is gained from a hunt (`+3`, `huntFatigue`) and from a `fatigued` status (`+3`, `statusFatigue`).
+- Recovery, applied before the day's action (`_recoverFatigue`):
+  - Inn rest (gold at least 10): fatigue goes to 0.
+  - Camp, or rest without an inn: -3 (`restFatigueRecovery`).
+  - Any other action: -1 (`dailyFatigueRecovery`), including forage, move, rally and steal.
+  - A real hunt: no recovery. A hunt request while exhausted is a forage day, so it recovers -1.
+- When fatigue drops to Rested, the log reads "The weariness has left your legs."
+- Road screen: a banner under the health and morale meters while fatigued or exhausted. The status sheet's Conditions card shows "fatigue N/9".
 
 ## 10. Starvation
 
@@ -264,20 +318,20 @@ All 12 companions can be recruited. Each has a `location_enter` recruit dialogue
 
 | Companion | Archetype | Recruit at | Recruit needs (reputation) | Preferred reputation | Quests | Rumor |
 | --- | --- | --- | --- | --- | --- | --- |
-| Rex the Dog | animal | 2 Okuna Outskirts | none | none | 0 | no |
+| Rex the Dog | animal | 2 Okuna Outskirts | none | none | 2 | no |
 | Emmy | healer | 9 Lahonis | 20 or higher | 20 or higher | 2 | yes |
 | Dain | warrior | 19 Zilam | 40 or higher | 40 or higher | 2 | yes |
-| Joe | scout | 35 Kita, odd days | 25 to 75 | 25 to 75 | 0 | yes |
-| Jenn | bard | 35 Kita, even days | 25 to 75 | 25 to 75 | 0 | no |
-| Scarface | rogue | 56 Ualla | 35 or lower | 40 or lower | 0 | yes |
+| Joe | scout | 35 Kita, odd days | 25 to 75 | 25 to 75 | 2 | yes |
+| Jenn | bard | 35 Kita, even days | 25 to 75 | 25 to 75 | 2 | no |
+| Scarface | rogue | 56 Ualla | 35 or lower | 40 or lower | 2 | yes |
 | Lefty the Crook | rogue | 64 Yichesny | 40 or lower | 40 or lower | 2 | yes |
-| Velma | sage | 64 Yichesny | 55 or higher | 55 or higher | 0 | yes |
-| Ivan | mercenary | 92 Shishy's Tavern | none | none | 0 | yes |
-| Ick the Rat | animal | 95 Glittering Gate | none | none | 0 | yes |
-| Glubglub the Goblin | rogue | 103 Base of Colrandrir | 15 or lower | 40 or lower | 0 | yes |
-| Mira Thorn | scout | 42 Wegum's Hideout | 50 or lower | 50 or lower | 0 | yes |
+| Velma | sage | 64 Yichesny | 55 or higher | 55 or higher | 2 | yes |
+| Ivan | mercenary | 92 Shishy's Tavern | none | none | 2 | yes |
+| Ick the Rat | animal | 95 Glittering Gate | none | none | 2 | yes |
+| Glubglub the Goblin | rogue | 103 Base of Colrandrir | 15 or lower | 40 or lower | 2 | yes |
+| Mira Thorn | scout | 42 Wegum's Hideout | 50 or lower | 50 or lower | 2 | yes |
 
-"Quests" counts personal quest variants in `companionQuests.json`. Only Dain, Emmy and Lefty have any.
+"Quests" counts personal quest variants in `companionQuests.json`. Every companion has two (24 in total).
 
 ### Loyalty
 
@@ -328,24 +382,59 @@ Companions fight in combat with a stat block derived from their level (`Companio
 
 ## 13. Companion quests
 
-Six quest variants are in `assets/data/companionQuests.json` (see [catalog/companions.md](catalog/companions.md)). A variant is offered on recruitment if its first step's window still includes the current location. Variant choice is seeded (see section 19).
+24 quest variants are in `assets/data/companionQuests.json`, two per companion (see [catalog/companions.md](catalog/companions.md)). On recruitment one variant is rolled from those whose first step's window still includes the current location. Variant choice is seeded (see section 19).
 
 Step types:
 
 | Type | Start | Resolution |
 | --- | --- | --- |
-| `dialogue` | Dialogue listed in `dialogueId` shown at the step's location window | Advances when the dialogue is committed |
+| `dialogue` | Dialogue listed in `dialogueId` shown at the step's location window | Advances when the dialogue is committed, unless it fires `quest_fail` or `quest_hold` (below) |
 | `visit` | Same as dialogue | Advances when the dialogue is committed |
 | `search` | Forage action at a covered location (food -0.5) | Success chance `min(0.95, 0.55 + 0.05 x companion foragingBonus)`. Success advances. Failure: high-stakes quests fail; others lose `stepFailLoyalty` loyalty and can retry. |
 | `miniboss` | Forage action at a covered location (food -0.5) | Combat against the step's enemy (tag `companion_quest_boss`). Victory or negotiated advances; defeat fails the quest, and the run continues. |
 
 Stakes and results (from the data):
 
-- Completion: `completeLoyalty` (default 5) to the companion, optional `completeMorale`, and the completion flags.
-- Failure: `companion_departure` removes the companion; any other failure type is a loyalty loss of `failAmount`.
+- Completion: `completeLoyalty` (default 5) to the companion, optional `completeMorale`, optional `companionXp` (granted through the companion XP rules, section 8), and the completion flags.
+- Failure: `companion_departure` removes the companion; any other failure type is a loyalty loss of `failAmount`. Four variants use departure: `dain_hunt_deserter`, `lefty_old_partner`, `mira_list` and `ivan_offer`.
 - Deadlines: moving past the step's `maxLocationId` fails the quest. Arriving two locations before it prints "grows restless — the trail is going cold."
 - Neglect: while the party is past the step's start location, the companion loses 1 loyalty per turn.
 - A companion who leaves the party drops their active quest.
+- Several quests can be active at one location (`Quests.allHere`). The companion sheet shows the current step's label.
+- Dialogue triggers on quest scenes: `quest_fail` fails the quest; `quest_hold` keeps the step where it is (come back later); `reveal_paths` marks every hidden shortcut ahead on the map.
+- Quest-only enemies `alpha_dog`, `wegums_courier` and `hired_blade` are tagged `quest_boss`. Foes with that tag never appear as random encounters.
+- Search misses: low and medium stakes lose `stepFailLoyalty` and can retry; high stakes fail the quest. A duel defeat fails the quest. Duels never end the run.
+
+Variants (costs and gives are the choices in each quest's dialogues; "Complete" is the completion reward; "Fail" is the failure loss):
+
+| Quest id | Companion | Windows (locations) | Costs | Gives |
+| --- | --- | --- | --- | --- |
+| `dain_hunt_deserter` | Dain | Talk 35–45; duel with `deserter_soldier` 40–45 | Duel defeat: Dain leaves. | Complete: Dain +15 loyalty, morale +5. |
+| `dain_heirloom` | Dain | Search 38–48 | Miss: Dain -5 (retry). Fail: Dain -20. | Complete: Dain +10 loyalty. |
+| `emmy_rare_herb` | Emmy | Search 42–52 | Miss: Emmy -3 (retry). Fail: Emmy -8. | Complete: Emmy +8 loyalty, morale +3. |
+| `emmy_sick_child` | Emmy | Talk 44–54; search 46–54 | Miss: Emmy -5 (retry). Fail: Emmy -15. | Complete: Emmy +10 loyalty, morale +4. |
+| `lefty_old_partner` | Lefty | Talk 67–76; visit 71–78 | Missing the deadline: Lefty leaves. | Complete: Lefty +12 loyalty. |
+| `lefty_stolen_map` | Lefty | Search 68–78 | Miss: Lefty -4 (retry). Fail: Lefty -12. | Complete: Lefty +10 loyalty. The recovered map reveals the hidden paths it promised. |
+| `rex_old_scent` | Rex | Talk 12–24 ("Let Rex lead"); search 13–27 | Dig the grave: 1 day. Take the purse: reputation -3, Rex -6. "Whistle him on" fails (Rex -8). Miss: Rex -3 (retry). | Let him lead: +4 XP. Dig the grave: morale +6, reputation +2, Rex +8, warm cloak. Cover and go: morale +2, warm cloak. Take the purse: +22 gold. Complete: Rex +10, morale +3. |
+| `rex_pack` | Rex | Talk 20–28; duel with `alpha_dog` 21–31 | Throw down food: -3 food, quest fails. Duel defeat: Rex -10. | Draw and stand beside him: +5 XP. Win: +10 XP, flag `rex_pack_bridge`. Hunt with the pack: 1 day, +8 food. Complete: Rex +8, companion XP +20. |
+| `joe_bad_map` | Joe | Talk 44–52; search 45–55 | Walk them out: 1 day, -2 food. Sell a better map: reputation -5, Joe -10. Miss: Joe -5 (retry). Fail: Joe -14. | Hear him out: +5 XP. Walk them out: reputation +5, morale +6, flag `joe_map_rescue`. Trade for the hidden ways: reputation +1, reveals paths. Sell: +24 gold. Complete: Joe +10, companion XP +15. |
+| `joe_peak` | Joe | Visit 58–63 | Climb or send him alone: 1 day. Refuse: quest fails (Joe -6). | Climb with him: morale +6, reveals paths. Send him alone and forage: +3 food. With Jenn in the party: morale +10, reveals paths. Complete: Joe +8, morale +4. |
+| `jenn_song` | Jenn | Visit 66–74; visit 74–84 | Sit up and learn: 1 day, morale -6. Learn while sleeping: 1 day, morale -2, Jenn -3. Search the road: reputation -4, morale -6, Jenn -14. Refuse: quest fails (Jenn -12). | Sit up and learn: +8 XP. Learn while sleeping: health +8. Stand beside her: morale +8, reputation +2, flag `jenn_song_sung`. Complete: Jenn +12, companion XP +15. |
+| `jenn_rival` | Jenn | Visit 46–55 | Pay him 15 gold. Break the lute: reputation -5, morale +3 (gold +18). Refuse: quest fails (Jenn -8). | Wagon option: +8 gold, reputation +4, morale +5. Break the lute: +18 gold, Jenn +2. Pay: reputation +1, reveals paths. Complete: Jenn +8, morale +4. |
+| `mira_list` | Mira | Talk 43–53; duel with `wegums_courier` 45–58 | Bait: 10 gold. Let him ride: quest fails and Mira leaves. Duel defeat: Mira leaves. | Meet together: Mira +4. Bait: +6 XP, flag `mira_courier_bait`. Burn it: reputation +3, morale +4, Mira +6, flag `mira_list_burned`. Keep it: +45 gold, but reputation -6 and Mira -8. Copy the routes, then burn: 1 day, reveals paths. Complete: Mira +14, companion XP +25. |
+| `mira_vesna` | Mira | Talk 72–82; search 78–88 | Open the other cells: 1 day, food -4, health -15 (reputation +7). Give food: food -3. Refuse: quest fails (Mira -22). Miss ends the quest (Mira -22). | Ask about the name: Mira +5. Give food and the road west: reputation +3, morale +6, smoke bomb. Ask what she saw of the castle: +15 XP, morale +2, flag `mira_vesna_castle`. Complete: Mira +16, companion XP +35. |
+| `scar_surgeon` | Scarface | Visit 57–64 | Pay the surgeon: 15 gold, 1 day (health +20, reputation +2, Scarface +8). Refuse: quest fails (Scarface -12). | Clear the medicine chest: reputation -5, greater healing potion. Take the strongbox: +26 gold, reputation -3. Complete: Scarface +12. |
+| `scar_bounty` | Scarface | Talk 66–74; duel with `hired_blade` 67–78 | Purse in the road: 30 gold, quest fails. Let Scarface finish it: reputation -6. Duel defeat: Scarface -16. | Let him think it is: +6 XP, flag `scar_bait`. Take the purse and kit: +34 gold, smoke bomb. Send him back: +12 XP, flag `scar_believed_dead`. Complete: Scarface +12, companion XP +25. |
+| `velma_page` | Velma | Search 74–83 | Miss: Velma -5 (retry). Fail: Velma -12. Sell it: reputation -5, Velma -14. | Learn it through the night: 1 day, morale -4, +12 XP, flag `velma_page_learned`. Burn it: morale +7, reputation +3, Velma +4. Sell it: +40 gold. Complete: Velma +10, companion XP +20. |
+| `velma_student` | Velma | Visit 80–86; visit 85–92 | Take what you can carry: reputation -4, Velma -8, then a fight with thralls on the second visit. Trust path: 1 day. | Come away now: reputation +2, flag `velma_tobin_trusted`. Stay as a spy: +8 XP, flag `velma_tobin_spy` (then +9 food). Take half the bread (trust path): +5 food, reputation +5, morale +8, Velma +10. Complete: Velma +12. |
+| `ivan_slate` | Ivan | Search 94–99; visit 100–104 | Miss: Ivan -3 (retry). Hand over what was in the belt: 28 gold (reputation +3, morale +3). | Keep the ring and belt: reputation +1, flag `ivan_effects_kept`. Take the coin: +28 gold, reputation -2, flag `ivan_effects_taken`. Second visit: +15 gold, reputation +4, morale +5 (kept), or morale -3 (taken). Complete: Ivan +14, companion XP +20. |
+| `ivan_offer` | Ivan | Visit 99–108 | Pay 30 gold. Take the collared man's offer: reputation -5. Refuse: quest fails and Ivan leaves. | Ivan at loyalty 80 or higher: morale +5, flag `ivan_stays`. Take the collared man's 40 gold: flag `ivan_stays`. Complete: Ivan +12, companion XP +20. |
+| `ick_parliament` | Ick | Visit 99–104 | Bread: 4 food. Shiny things: 20 gold. Back up the stairs: quest fails (Ick -6). | Bread: +8 XP, flag `ick_parliament_friend`. Bow: morale +3, reveals paths. Shiny things: stone figure. Complete: Ick +10, companion XP +20. |
+| `ick_cell` | Ick | Search 105–114 | Dig deeper: 1 day. Miss: Ick -5 (retry). Fail: Ick -8. | Take the flask: morale +6, holy water. Dig deeper: +12 gold, greater healing potion. Mark the way: +15 XP, flag `ick_cell_way`. Complete: Ick +10, companion XP +20. |
+| `glub_lesson` | Glubglub | Talk 104–110; visit 109–117 | Robbery lesson: reputation -4. Missed deadline: Glubglub -8. | Robbery: +6 food, +15 gold. Fear: +12 XP. Kindness: reputation +4, morale +4. Second visit: robbery gives +20 gold and a greater healing potion; fear gives +15 XP and flag `glub_altar_guard`; kindness gives +5 food and a battle draught. Complete: Glubglub +12, companion XP +25. |
+| `glub_stone` | Glubglub | Search 106–117 | Carry it yourself: health -12, morale -4. Make Glubglub carry it: Glubglub -12. Sell it: Glubglub -8. Miss ends the quest (Glubglub -14). | Carry it yourself or make him carry it: flag `glub_stone_carried`. Sell it: +35 gold. Complete: Glubglub +12, companion XP +20. |
+
+Gold, food, health and morale figures are the choice's own delta. Rewards marked "flag" feed the boss advantages in section 6.
 
 ## 14. Items and equipment
 
@@ -362,6 +451,7 @@ Item definitions are in `assets/data/items.json` (28 items; see [catalog/items.m
 ## 15. Shops and merchants
 
 - Permanent shops are in `assets/data/shops.json` (catalog: [catalog/shops.md](catalog/shops.md)). Purchases per shop item are capped per run by `maxQuantity`.
+- The Flutter build has **12** permanent shops. The late ones are at 56 Ualla, 64 Yichesny, 70 Gud's Stable and 92 Shishy's Tavern. Nabis (100) sells rations and jerky. The catalog is generated from `src/data` and still lists the 8 legacy shops.
 - Roaming merchants exist only in the current run (section 17). A location with a permanent shop never gets a roaming merchant.
 - Buying needs enough gold and a free slot. The item is auto-equipped if its slot is empty.
 - Inn: rest costs **10 gold** (`innGoldCost`). Without gold, the party camps instead.
@@ -373,6 +463,11 @@ Item definitions are in `assets/data/items.json` (28 items; see [catalog/items.m
 - Success chance: `clamp(0.40 + 0.03 x stealing, 0.10, 0.95)`. Default 0.55.
 - Failure: reputation -10, morale -5. No XP, no gold.
 - Success: 60% gold, `5 + floor(random x 11)` (5 to 15). Otherwise a random `stealable` item, or gold if the pack is full. Reputation -5, XP +4, stealing skill +1.
+- Theft fight (`_maybeTheftFight`): after a steal, someone may come after you. Caught: 60% (`stealFightChanceCaught`). Success: 15% (`stealFightChanceClean`). The player never moves. Who comes:
+  - On the East Senin Road (locations 1 to 27): half the time (`highwaymenTheftShare`), the Highwaymen.
+  - Otherwise, in a town or settlement: the Town Guard.
+  - Otherwise: Your Mark (the victim and their friends).
+  The fight is queued first in the turn, tagged `combat`, `theft_fight` and `spawn:<enemy>`. A lost theft fight is a defeat, as for any non-quest fight (section 1).
 - Dialogue `canSteal` (per dialogue, default true) controls whether NPCs can be robbed through talk. This is set in the UI, not the engine.
 
 ## 17. Run layout
@@ -398,6 +493,19 @@ Shortcut and detour lists are in [catalog/world.md](catalog/world.md). Quick fac
 
 - Each location has a mob table (`locations.json`). Encounter chances scale with progress through the road (FLOWS section 4.2): `encounterNpcChance` goes from `1.18` at the start to `0.80`, and `encounterCombatChance` from `0.88` to `1.10`, with extra late-road multipliers from location 96.
 - Location ambushes can interrupt forage and camp. Hazard ambushes can interrupt forage and rest (not at an inn). Constants: `locationAggroBaseMult = 0.85`, `hazardAmbushChancePerDanger = 0.045`.
+
+- Hunt days use the same ambush checks as forage (section 3, Hunting).
+- Highwaymen patrol (`_maybeHighwaymenPatrol`, on a move only): a move that ends on the East Senin Road (locations 1 to 27, `highwaymenRoadEnd`) can be met by a patrol if reputation is below 40. Chance: 8% at reputation 39, rising linearly to 25% at 0 (`highwaymenPatrolChance`). No roll is made at 40 or above, or off the road. No roll is made if a fight is already queued or a boss is here. The fight is queued first, tagged `combat`, `highwaymen_patrol` and `spawn:highwaymen`.
+
+### Theft and patrol foes
+
+The Highwaymen patrol the East Senin Road to guard travelers, and they are the antagonist for disreputable players. All three foes below are tagged `no_roam`, which keeps them out of ordinary location fights and the random fallback pool. Stats are from `assets/data/enemies.json`, and all three have scale 1.15.
+
+| Enemy (id) | HP | Attack | Defense | Speed | Behaviour | Abilities |
+| --- | --- | --- | --- | --- | --- | --- |
+| Highwaymen (`highwaymen`) | 34 | 10 | 6 | 7 | aggressive | Lance Charge (25%, x1.6 damage); Confiscate (20%, x0.4 damage, steals 10 gold) |
+| Town Guard (`town_guard`) | 28 | 9 | 6 | 5 | defensive | Spear Thrust (30%, x1.4 damage) |
+| Your Mark (`angry_mark`) | 20 | 7 | 3 | 5 | opportunist | Cudgel (30%, x1.3 damage) |
 
 ## 19. Seeds and determinism
 

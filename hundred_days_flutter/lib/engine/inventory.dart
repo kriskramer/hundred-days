@@ -103,7 +103,7 @@ abstract final class Inventory {
     g.changeHealth(fx.healthRestore);
     if (fx.moraleRestore != 0) g.changeMorale(fx.moraleRestore);
     if (fx.clearsStatusEffect != null) {
-      g.statusEffects.removeWhere((e) => e.id == fx.clearsStatusEffect);
+      g.removeStatus(fx.clearsStatusEffect!);
     }
     if (fx.grantsStatusEffect != null) {
       g.addStatus(fx.grantsStatusEffect!, fx.statusDurationTurns);

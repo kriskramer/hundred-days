@@ -50,7 +50,9 @@ void main() {
     for (final e in layouts.entries) {
       final seed = int.parse(e.key);
       final exp = e.value as Map<String, dynamic>;
-      final got = RunLayoutGenerator.generate(seed);
+      // The TS fixtures predate the 4 new shops (56, 64, 70, 92); roaming merchants
+      // avoid shop tiles, so parity needs the original shop set.
+      final got = RunLayoutGenerator.generate(seed, shopLocations: {1, 4, 6, 9, 19, 27, 35, 100});
 
       List<Map<String, dynamic>> m(Object? v) => (v as List).cast<Map<String, dynamic>>();
 
@@ -102,7 +104,19 @@ void main() {
 
   test('scaled enemy stats match TS buildEnemyCombatant', () {
     final list = (fx['enemies'] as List).cast<Map<String, dynamic>>();
-    expect(list.length, GameData.instance.enemies.length * 5);
+    // The fixture predates the six newer foes (quest and theft), which have no TS
+    // counterpart; every other enemy has 5 samples.
+    const newFoes = {
+      'alpha_dog',
+      'wegums_courier',
+      'hired_blade',
+      'highwaymen',
+      'town_guard',
+      'angry_mark',
+    };
+    final questOnly = GameData.instance.enemies.where((e) => newFoes.contains(e.id)).length;
+    expect(questOnly, 6);
+    expect(list.length, (GameData.instance.enemies.length - questOnly) * 5);
     var compared = 0;
     for (final e in list) {
       final def = GameData.instance.enemy(e['id'] as String)!;
@@ -121,7 +135,9 @@ void main() {
       expect(got.defense, (e['defense'] as num).toDouble(), reason: 'defense $tag');
       expect(got.speed, (e['speed'] as num).toDouble(), reason: 'speed $tag');
     }
-    final nonBosses = GameData.instance.enemies.where((e) => !e.isBoss).length;
+    final nonBosses = GameData.instance.enemies
+        .where((e) => !e.isBoss && !newFoes.contains(e.id))
+        .length;
     expect(compared, nonBosses * 5, reason: 'every non-boss enemy keeps all 5 fixture samples');
   });
 

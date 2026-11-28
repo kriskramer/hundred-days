@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/game_data.dart';
+import '../../engine/balance.dart';
 import '../../engine/dialogue_engine.dart';
 import '../../engine/inventory.dart';
 import '../../engine/models.dart';
@@ -195,6 +196,21 @@ class _RoadScreenState extends State<RoadScreen> {
               ],
             ),
           ),
+          if (Rules.fatigueTier(g) > 0)
+            Container(
+              key: const ValueKey('fatigue-banner'),
+              width: double.infinity,
+              color: Rules.isExhausted(g) ? AppColors.blood : const Color(0xFF6B4E1E),
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+              child: Text(
+                '${Rules.fatigueLabel(g).toUpperCase()}: '
+                '−${Rules.fatigueAttackPenalty(g)} attack, −${Rules.fatigueSpeedPenalty(g)} speed, '
+                '−${fmtNum(Rules.fatigueTier(g) * GameBalance.fatigueMoralePerTier)} morale a day'
+                '${Rules.isExhausted(g) ? ' · no hunting or forced marches' : ''}. Rest to recover.',
+                textAlign: TextAlign.center,
+                style: AppText.display(11, color: AppColors.parchment, spacing: 1),
+              ),
+            ),
           if (g.dreadActive)
             Container(
               width: double.infinity,
@@ -366,13 +382,14 @@ class _RoadScreenState extends State<RoadScreen> {
       Color bg = AppColors.ink,
       Color border = AppColors.inkBorder,
       Color fg = AppColors.parchment,
+      bool enabled = true,
     }) => ActionTile(
       label: label,
       sub: sub,
       background: bg,
       border: border,
       foreground: fg,
-      enabled: open,
+      enabled: open && enabled,
       haptic: true,
       onTap: onTap,
     );
@@ -384,8 +401,6 @@ class _RoadScreenState extends State<RoadScreen> {
     String food(double v) => '${fmtNum(double.parse(v.toStringAsFixed(1)))} food';
     final loc = GameData.instance.location(g.locationId);
     final atEnd = g.locationId >= 125;
-    final quest = Quests.here(g);
-    final step = quest?.step;
     final detour = g.runLayout.detourAt(g.locationId);
     final lucky = Rules.luckThreshold(g) > 0.25;
     final campFood = food(1 + Rules.companionFoodPerTurn(g));
@@ -430,13 +445,14 @@ class _RoadScreenState extends State<RoadScreen> {
             () => go(TurnAction.move(detourThreadId: detour.threadId), Rules.moveFoodCost(g)),
           ),
       ],
-      if (quest != null &&
-          (step?.type == QuestStepType.search || step?.type == QuestStepType.miniboss))
-        primary(
-          Quests.actionLabel(quest),
-          step?.maxLocationId != null ? 'Until loc ${step!.maxLocationId}' : quest.variant.title,
-          () => c.submit(TurnAction.forage(quest: quest)),
-        ),
+      for (final quest in Quests.allHere(g))
+        if (quest.step case final QuestStep step
+            when step.type == QuestStepType.search || step.type == QuestStepType.miniboss)
+          primary(
+            Quests.actionLabel(quest),
+            step.maxLocationId != null ? 'Until loc ${step.maxLocationId}' : quest.variant.title,
+            () => c.submit(TurnAction.forage(quest: quest)),
+          ),
       if (Shops.at(g) != null)
         tile(
           'Trade',
@@ -449,6 +465,12 @@ class _RoadScreenState extends State<RoadScreen> {
       if (loc.isTown) tile('Visit Inn', 'Rest · rumors', c.openInn),
       if (!loc.isTown) ...[
         tile('Forage', 'Gain food', () => c.submit(const TurnAction.forage())),
+        tile(
+          'Hunt',
+          Rules.canHunt(g) ? 'More food · tiring, risky' : 'Too exhausted',
+          () => c.submit(const TurnAction.forage(hunt: true)),
+          enabled: Rules.canHunt(g),
+        ),
         tile('Make Camp', '+10 HP · $campFood', () => c.submit(TurnAction.camp)),
       ],
       tile('Rally', 'Morale · $campFood', () => c.submit(const TurnAction.rally())),

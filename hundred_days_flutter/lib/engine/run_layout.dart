@@ -170,9 +170,11 @@ abstract final class RunLayoutGenerator {
     'Thralls',
   ];
 
-  static RunLayout generate(int seed) {
+  /// [shopLocations] defaults to the shops in the game; tests pass the original
+  /// set to compare layouts with the TypeScript implementation.
+  static RunLayout generate(int seed, {Set<int>? shopLocations}) {
     final rng = SeededRng(seed);
-    final shopIds = GameData.instance.shops.map((s) => s.locationId).toSet();
+    final shopIds = shopLocations ?? GameData.instance.shops.map((s) => s.locationId).toSet();
 
     final npcs = [..._npcCandidates];
     rng.shuffle(npcs);

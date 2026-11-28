@@ -111,5 +111,7 @@ Key files:
 - lib/ui/screens/* (title, shell, road, combat, dialogue, inventory, map, town, sheets)
 Content: `hundred_days_flutter/assets/data/` is the live content source. `src/data/` is the legacy Expo data; Flutter content changes go in `assets/data/`.
 Tool: `dart run tool/boss_sim.dart [difficultyTier]` (inside `hundred_days_flutter/`) prints win rates against each boss for several kits. Run it after changing boss, companion or item numbers.
+Tool: `dart run tool/learn_sim.dart [generations] [tier] [seedsPerPlan] [route] [luck]` (inside `hundred_days_flutter/`) trains a simulated player over many attempts. `HD_DATA` points it at a throwaway copy of `assets/data`.
+`HD_NOHUNT=1` removes hunting from the learner's choices, for comparison.
 Docs: docs/game/README.md (index), GAME_DESIGN.md (rules), FLOWS.md (flows), GAPS.md (fixes and proposals), catalog/ (generated from src/data).
 Rules: content IDs are frozen. All RNG goes through TurnEngine.random.

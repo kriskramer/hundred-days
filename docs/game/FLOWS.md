@@ -9,7 +9,7 @@ How the Flutter engine moves through a run. Numbers are quoted from `hundred_day
 `NoRun` is the title screen (`lib/ui/screens/title_screen.dart`). `GameShell` (`lib/ui/screens/game_shell.dart`) is shown for a run.
 
 - Title: CONTINUE (shown only if a save exists) shows the saved day, location and level and calls `continueRun()`. If the save cannot be read, a toast says so. BEGIN THE JOURNEY (or NEW GAME when a save exists) opens the prologue. PAST JOURNEYS opens the history sheet.
-- Prologue: a tier picker lists the unlocked New Game+ tiers (default: highest unlocked). BEGIN calls `startNewRun(difficulty)` and opens the shell. Back returns to the title. The prologue text is in `title_screen.dart`.
+- Prologue: a tier picker lists the unlocked New Game+ tiers (default: highest unlocked). Below it, the veteran line (`Rules.legacyText`) appears once a victory is recorded. BEGIN calls `startNewRun(difficulty)` and opens the shell. Back returns to the title. The prologue text is in `title_screen.dart`.
 - Settings sheet: Quit calls `quitRun()` (keeps the save). Restart calls `clearRun()`, then quits.
 
 ```mermaid
@@ -46,7 +46,8 @@ flowchart TD
     E -- ok --> F["_resolveAction"]
     F --> G["_queueEvents"]
     G --> H["_maybeLocationAmbush (forage or camp)"]
-    H --> I["_processQueue"]
+    H --> HW["_maybeHighwaymenPatrol (move only)"]
+    HW --> I["_processQueue"]
     I -- "fight event" --> M["awaitingPlayer: fight, then resolveCombat"]
     M --> I
     I -- "queue empty" --> O["_updateStats, _checkStarvation"]
@@ -63,7 +64,8 @@ flowchart TD
 ```
 
 - `_resolveAction` decays `consecutiveForcedMarches` and `consecutiveStormDays` for every non-move action: by 2 for forage and steal, by 3 for rest, camp and rally. Move handles its own counters.
-- `_updateStats` (once per turn): quest neglect, companion loyalty, morale (companion and item `moralePerTurn`, unless a forced march), dread, health tick (`tier dailyRegen` plus companion regen: 2 on tiers 0 and 1, 1 on tier 2, 0 on tiers 3 and 4), storm ration loss (10%), ideal-weather bonus, desertion.
+- `_recoverFatigue` runs before the action. A real hunt skips it, because the hunt adds fatigue in `_huntToll`. Otherwise inn rest clears fatigue, camp and rest recover 3, and any other action recovers 1 (GAME_DESIGN section 9).
+- `_updateStats` (once per turn): quest neglect, companion loyalty, morale (companion and item `moralePerTurn`, unless a forced march, then fatigue `-2` per tier), dread, health tick (`tier dailyRegen` plus companion regen: 2 on tiers 0 and 1, 1 on tier 2, 0 on tiers 3 and 4), storm ration loss (10%), ideal-weather bonus, desertion.
 - `_checkStarvation` reads food before this turn's pending deltas commit. It is skipped when a `starving_move` delta is pending.
 - `_commitPending`: applies every pending delta, decrements status durations, ends storms, updates `consecutiveCombatDays` (-2 when no combat this turn, floor 0), `consecutiveLowMorale` (+1 when morale below 30, else 0), and the flags `low_morale_streak`, `high_reputation`, `low_reputation`.
 - `_clearStaleFlags`: `battle_won_recently` clears when no victory is in the last 3 records; `storm_recently` clears when no record in the last 5 has a storm event.
@@ -83,7 +85,7 @@ Resolution order: detour (fork match), then shortcut (from and to match), then t
 | Detour | `detourThreadId` matches an active detour at `forkAt` | to `rejoinAt` | base cost | Scene queued if the dialogue exists, else morale and food from the detour |
 | Shortcut | `shortcutTo` matches an active shortcut at `from` | to `shortcut.to` | `shortcutFoodCost = 2.0` | Scenario applied once per run; no weather penalty |
 | Normal | default | 1 | base cost | Weather penalty applies (detour too) |
-| Forced march | `forcedMarch` and food at least `forcedMarchFoodMultiplier = 1.5` | 2 | `1.5` plus item `forcedMarchCostReduction` | Refused in severe weather ("The storm forces you to a crawl.") |
+| Forced march | `forcedMarch`, food at least `forcedMarchFoodMultiplier = 1.5`, not exhausted (`canForceMarch`) | 2 | `1.5` plus item `forcedMarchCostReduction` | Refused when exhausted ("You are too exhausted to force march. Moving at normal pace."; 1 location). Refused in severe weather ("The storm forces you to a crawl."). |
 | Lucky | forced, not severe or poor, and `roll <= luckThreshold` | 3 | as forced | Roll drawn on forced and normal moves (not shortcut or detour) |
 
 - Base food: `baseFoodCostPerMove = 1.0`. Severe weather uses base cost.
@@ -108,10 +110,15 @@ Shortcut candidates in `_move` are filtered by `Rules.knowsShortcut`.
 | Bonuses | + companion and item `foragingBonus` | same |
 | Net food | `gained - (0.5 + companion food per turn)` | same |
 | XP | +3 | +3 |
+| Fatigue | none | `+3` (`huntFatigue`) in `_huntToll`. A hunt day does not recover fatigue. |
+| Injury | none | 30% (`huntInjuryChance`): `3 + floor(random x (danger + 3))` HP, from `_huntToll`. |
+| Exhausted (fatigue 6 or more) | as forage | A hunt request forages instead: "You are too exhausted to hunt, so you forage close to camp instead." The day recovers fatigue like forage. |
+
+The Hunt button is offered only at non-town locations (`road_screen.dart`) and is disabled when exhausted.
 
 Yield text: `>= 1.5` "The land is generous here."; `>= 1.0` none; `>= 0.5` "The pickings are slim."; else "There is almost nothing to find here."
 
-Hazard ambush after forage (section 4.3).
+Hazard ambush after forage or hunt (section 4.3).
 
 ### 3.3 Quest search (`forage` with a search step)
 
@@ -161,6 +168,7 @@ Opened from the merchant screen. `journalTrade` adds a line to today's trade rec
 - Success chance: `clamp(0.40 + 0.03 x stealing, 0.10, 0.95)`.
 - Fail: reputation -10, morale -5. No XP or gold.
 - Success: 60% gold `5 + floor(random x 11)`; 40% a random `stealable` item, or the same gold if the pack is full. Reputation -5, XP +4, `stealing` +1.
+- Theft fight (`_maybeTheftFight`, after the result): 60% (`stealFightChanceCaught`) if caught, 15% (`stealFightChanceClean`) if it succeeded. The player does not move. The foe is the Highwaymen half the time on locations 1 to 27, else the Town Guard in a town or settlement, else Your Mark. The fight is inserted at the front of the queue (tags `combat`, `theft_fight`, `spawn:<enemy>`). See GAME_DESIGN section 16.
 
 ### 3.10 Talk (no day)
 
@@ -196,7 +204,8 @@ Encounter multipliers (`Rules.encounterMultipliers`), `progress = clamp((loc - 1
 ### 4.3 Ambushes
 
 - Location ambush (forage or camp): not if the location is cleared or combat is queued. Each hostile mob, in order, rolls `random x 100 < aggroPct x 0.85 x combat multiplier`. First hit queues "Ambushed" at index 0.
-- Hazard ambush (forage, or rest outside an inn): chance is 0 in towns and where danger is 1 or below. Otherwise `danger x 0.045 x combat multiplier`. A random value is drawn every time. A hit queues "Disturbed Sleep" (rest) or "Predator in the Brush" (forage) at index 0.
+- Hazard ambush (forage or hunt, or rest outside an inn): chance is 0 in towns and where danger is 1 or below. Otherwise `danger x 0.045 x combat multiplier`. A random value is drawn every time. A hit queues "Disturbed Sleep" (rest) or "Predator in the Brush" (forage or hunt) at index 0.
+- Highwaymen patrol (`_maybeHighwaymenPatrol`, move only, after the location ambush): a move that ends on locations 1 to 27 with reputation below 40 can queue a patrol (8% at 39, 25% at 0). No roll if a fight is already queued or a boss is here. The fight is inserted at index 0 (tags `combat`, `highwaymen_patrol`, `spawn:highwaymen`). See GAME_DESIGN section 18.
 
 ## 5. Processing the queue (`_processQueue`)
 
@@ -245,6 +254,10 @@ Companions fight on attack, defend and item use. Flee and negotiate skip them.
 - Scale: `s = 1 + max(0, (loc - minLocationId) / 10) x (scaleFactor - 1)`. HP, attack and defense are floored from `base x s`.
 - Boss: level is the player's level, or 0 for `fixedStats` (only `orc_warchief`). HP `(baseHP + level x 6) x tier enemyHp x advantage hp`, attack `(baseAttack + level x 0.75) x tier enemyAttack x advantage attack`, defense `(baseDefense + level x 0.5) x advantage defense`, each rounded. Advantages: section 6.9.
 - Surprise: `chance = max(0, (fastest enemy speed - player speed) x 0.04)`. On a hit the enemies strike once before the player acts.
+
+The native-enemy fallback pool excludes foes tagged `quest_boss`, so quest-only enemies (`alpha_dog`, `wegums_courier`, `hired_blade`) never appear as random encounters. It also excludes `no_roam` foes (`highwaymen`, `town_guard`, `angry_mark`), which come only through `spawn:` tags from theft and patrol fights.
+
+- Player stats in a fight: attack is `attack + gear bonus - fatigue attack penalty`, and speed is `speed + gear bonus - fatigue speed penalty`. Both are fixed when the fight starts (`CombatEngine` constructor). Fatigue tiers are in GAME_DESIGN section 9.
 
 ### 6.3 Player actions
 
@@ -321,7 +334,7 @@ Round end: effects tick on both sides (`stunned`, buffs, `terrified`, `shield_wa
 
 ### 6.9 Boss fight preparation
 
-Advantages are decided when the boss fight is built (`Encounters.build`, which calls `Rules.advantagesAgainst`). Nothing is chosen during the fight. Data: `assets/data/bossAdvantages.json`; rules: GAME_DESIGN "Boss advantages".
+Advantages are decided when the boss fight is built (`Encounters.build`, which calls `Rules.advantagesAgainst`). Nothing is chosen during the fight. Data: `assets/data/bossAdvantages.json`; rules: GAME_DESIGN "Boss advantages". Stun rounds from all advantages are summed and capped at `maxBossStunRounds` (4).
 
 ```mermaid
 flowchart TD
@@ -346,8 +359,8 @@ Commit (`applyDialogue`, from `finishDialogue` when complete):
 
 1. Mark `dialogueId` and `dialogueId_loc<loc>` fired; add flags; record the conversation for the companion.
 2. Companion effects in order: `recruit` (add companion, `Quests.onRecruited`, recruit narrative); `loyaltyBoost` or `loyaltyLoss`; `dismiss` (remove, drop quest, departure narrative).
-3. A `dialogue` or `visit` quest step using this dialogue advances.
-4. Triggers: `item_gain` (or "You cannot carry"); `status_effect` (3 turns); `combat` returns a fight with tag `spawn:<enemy>`.
+3. A `dialogue` or `visit` quest step using this dialogue advances, unless the dialogue has a `quest_fail` trigger (the quest fails) or a `quest_hold` trigger (the step stays where it is).
+4. Triggers: `item_gain` (or "You cannot carry"); `status_effect` (3 turns; `fatigued` adds 3 fatigue instead); `reveal_paths` (marks every hidden shortcut ahead on the map, `Rules.revealPaths`); `combat` returns a fight with tag `spawn:<enemy>`.
 5. Apply food, gold, health, morale, reputation, XP. `dayNumber += daysSpent`. Journal as a `talk` record.
 6. Health 0: defeat. Day over 100: timeout. No fight: offer level-up. Save. Return the fight.
 
@@ -380,9 +393,10 @@ stateDiagram-v2
 ```
 
 - Offer: `onRecruited` keeps variants whose first step's `maxLocationId ?? locationId` is at or after the current location. It picks one with `rngState ^ imul32(companionId.length, 0x9e3779b1)`.
-- Dialogue and visit steps advance when their dialogue commits. Search and miniboss steps are played by forage (3.3, 3.4). Quest dialogue appears in the NPC list at its location.
+- Dialogue and visit steps advance when their dialogue commits (section 7, step 3). Search and miniboss steps are played by forage (3.3, 3.4). Quest dialogue appears in the NPC list at its location.
+- Several quests can be active at one location (`Quests.allHere`). The companion sheet shows the current step's label.
 - Deadlines: moving past `maxLocationId` fails; arriving two locations before it prints the restless warning. Neglect: -1 loyalty per turn while past the step's start.
-- Completion: `completeLoyalty` (default 5), `completeMorale` (if any), completion flags. Failure: `companion_departure` removes the companion; other types cost `failAmount` loyalty.
+- Completion: `completeLoyalty` (default 5), `completeMorale` (if any), `completeCompanionXp` (if any, via `Rules.grantCompanionXp`), completion flags. Failure: `companion_departure` removes the companion; other types cost `failAmount` loyalty.
 
 ### 8.3 Recruitment
 
@@ -437,6 +451,7 @@ flowchart TD
 - `abandonRun` archives an unfinished run as `abandoned` when a new run starts past day 1. `clearRun` deletes active and backup.
 - `meta_progress` holds the best `victoriesCount` and `ngPlusLevel` across runs. It is written when a run is archived (`_recordMeta`) and read by `SaveEngine.meta`.
 - Not serialised: `currentTurn`, `pendingQuestCombat`, open interactions, and pending dialogues. A save during a turn loses them.
+- `GameState.fatigue` (0 to 9) is serialised with the rest of the run.
 
 ## 12. TODO
 

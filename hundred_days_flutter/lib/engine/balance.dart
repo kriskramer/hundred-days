@@ -50,6 +50,9 @@ abstract final class GameBalance {
   static const double bossAttackPerLevel = 0.75;
   static const double bossDefensePerLevel = 0.5;
 
+  /// Advantages stack, but nobody stands stunned for longer than this.
+  static const int maxBossStunRounds = 4;
+
   /// Companion attack = base + combatPower × ratio + level growth.
   static const double companionAttackBase = 2;
   static const double companionPowerRatio = 0.25;
@@ -71,4 +74,42 @@ abstract final class GameBalance {
 
   /// Hidden-cache event multiplier while something reveals hidden places.
   static const double revealCacheMultiplier = 2.5;
+
+  // ── Fatigue (0..maxFatigue). Fatigued from [fatiguedAt], exhausted from
+  // [exhaustedAt]. Each tier costs attack, speed and daily morale.
+  static const int maxFatigue = 9;
+  static const int fatiguedAt = 3;
+  static const int exhaustedAt = 6;
+  static const int huntFatigue = 3;
+
+  /// Fatigue a bad night (the `fatigued` status) adds.
+  static const int statusFatigue = 3;
+  static const int restFatigueRecovery = 3;
+  static const int dailyFatigueRecovery = 1;
+  static const int fatigueAttackPerTier = 2;
+  static const int fatigueSpeedPerTier = 2;
+  static const double fatigueMoralePerTier = 2;
+
+  /// A hunt goes wrong this often, for 3 + 0..(danger + 2) damage.
+  static const double huntInjuryChance = 0.30;
+
+  // ── Theft. Someone may come after you, caught or not.
+  static const double stealFightChanceCaught = 0.60;
+  static const double stealFightChanceClean = 0.15;
+
+  /// Highwaymen patrol the East Senin Road up to this location, guarding
+  /// travelers. They answer thefts there and ride down disreputable players.
+  static const int highwaymenRoadEnd = 27;
+  static const double highwaymenTheftShare = 0.5;
+
+  /// Patrol chance on a travel day at reputation 39, rising to the max at 0.
+  static const double highwaymenPatrolMin = 0.08;
+  static const double highwaymenPatrolMax = 0.25;
+  static const double highwaymenPatrolBelowRep = 40;
+
+  // ── New Game+ reward: each win adds this to every later start, up to
+  // [legacyMaxWins] wins.
+  static const int legacyMaxWins = 5;
+  static const int legacyMaxHealthPerWin = 5;
+  static const int legacyAttackPerWin = 1;
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/game_data.dart';
+import '../../engine/rules.dart';
 import '../scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -172,6 +173,15 @@ class _TitleScreenState extends State<TitleScreen> {
               'Finish ${tiers[unlocked].name} to unlock the next.',
               textAlign: TextAlign.center,
               style: AppText.body(13, color: AppColors.mistLight),
+            ),
+          if (Rules.legacyText(GameScope.of(context).saves.meta) case final String legacy)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                legacy,
+                textAlign: TextAlign.center,
+                style: AppText.body(13, color: AppColors.goldLight),
+              ),
             ),
         ],
       ),

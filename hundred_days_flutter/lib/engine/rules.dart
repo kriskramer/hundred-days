@@ -21,14 +21,19 @@ abstract final class Rules {
     final tier = data.difficulty(difficulty);
     final now = DateTime.now().millisecondsSinceEpoch;
     final s = seed ?? now % 999999;
+    final wins = math.min(metaProgress?.victoriesCount ?? 0, GameBalance.legacyMaxWins);
+    final maxHealth = data.startHealth + wins * GameBalance.legacyMaxHealthPerWin;
     return GameState(
       runId: 'run_${now.toRadixString(36)}',
       seed: s,
       runLayout: RunLayoutGenerator.generate(s),
       food: math.max(0, data.startFood + tier.startFood),
       gold: math.max(0, data.startGold + tier.startGold),
-      health: data.startHealth,
-      stats: PlayerStats(maxHealth: data.startHealth),
+      health: maxHealth,
+      stats: PlayerStats(
+        maxHealth: maxHealth,
+        attack: PlayerStats().attack + wins * GameBalance.legacyAttackPerWin,
+      ),
       maxSlots: data.startSlots,
       metaProgress: metaProgress,
       difficulty: tier.tier,
@@ -36,6 +41,44 @@ abstract final class Rules {
   }
 
   static DifficultyTier tier(GameState g) => GameData.instance.difficulty(g.difficulty);
+
+  /// What past victories add to a new run's start, as text for the title screen.
+  static String? legacyText(MetaProgress meta) {
+    final wins = math.min(meta.victoriesCount, GameBalance.legacyMaxWins);
+    if (wins == 0) return null;
+    return 'Veteran of ${meta.victoriesCount} ${meta.victoriesCount == 1 ? 'victory' : 'victories'}: '
+        '+${wins * GameBalance.legacyMaxHealthPerWin} max HP, '
+        '+${wins * GameBalance.legacyAttackPerWin} attack at the start of every journey'
+        '${meta.victoriesCount > GameBalance.legacyMaxWins ? ' (the most it grows)' : ''}.';
+  }
+
+  // ── Fatigue ──
+
+  /// 0 rested, 1 fatigued, 2 exhausted.
+  static int fatigueTier(GameState g) => g.fatigue >= GameBalance.exhaustedAt
+      ? 2
+      : g.fatigue >= GameBalance.fatiguedAt
+      ? 1
+      : 0;
+
+  static String fatigueLabel(GameState g) =>
+      const ['Rested', 'Fatigued', 'Exhausted'][fatigueTier(g)];
+  static bool isExhausted(GameState g) => fatigueTier(g) == 2;
+  static int fatigueAttackPenalty(GameState g) => fatigueTier(g) * GameBalance.fatigueAttackPerTier;
+  static int fatigueSpeedPenalty(GameState g) => fatigueTier(g) * GameBalance.fatigueSpeedPerTier;
+  static bool canHunt(GameState g) => !isExhausted(g);
+
+  // ── Theft ──
+
+  static bool onHighwaymenRoad(GameState g) => g.locationId <= GameBalance.highwaymenRoadEnd;
+
+  /// Chance the Highwaymen ride down a disreputable player on a travel day.
+  static double highwaymenPatrolChance(GameState g) {
+    if (!onHighwaymenRoad(g) || g.reputation >= GameBalance.highwaymenPatrolBelowRep) return 0;
+    final depth = 1 - g.reputation / GameBalance.highwaymenPatrolBelowRep;
+    return GameBalance.highwaymenPatrolMin +
+        depth * (GameBalance.highwaymenPatrolMax - GameBalance.highwaymenPatrolMin);
+  }
 
   /// Advantages the player has earned over the boss at [bossLocation].
   static List<BossAdvantage> advantagesAgainst(GameState g, int bossLocation) => [
@@ -116,7 +159,8 @@ abstract final class Rules {
         (1 - Inventory.bonuses(g).foodCostReduction);
   }
 
-  static bool canForceMarch(GameState g) => g.food >= GameBalance.forcedMarchFoodMultiplier;
+  static bool canForceMarch(GameState g) =>
+      g.food >= GameBalance.forcedMarchFoodMultiplier && !isExhausted(g);
 
   static double moveFoodCost(GameState g, {bool forcedMarch = false, bool shortcut = false}) {
     final double base;
@@ -194,12 +238,22 @@ abstract final class Rules {
   }
 
   static void tickCompanionXp(GameState g, int amount) {
-    const thresholds = [0, 20, 50, 95, 160];
     for (final c in g.companions) {
-      c.xp += amount;
-      if (c.level < 5 && c.xp >= thresholds[c.level]) c.level++;
+      grantCompanionXp(c, amount);
     }
   }
+
+  static void grantCompanionXp(Companion c, int amount) {
+    const thresholds = [0, 20, 50, 95, 160];
+    c.xp += amount;
+    if (c.level < 5 && c.xp >= thresholds[c.level]) c.level++;
+  }
+
+  /// Points out every hidden path still ahead. Returns how many were new.
+  static int revealPaths(GameState g) => g.runLayout.activeShortcuts
+      .where((s) => s.from >= g.locationId && !knowsShortcut(g, s))
+      .where((s) => g.revealedRumorIds.add(s.rumorId))
+      .length;
 
   static List<LevelUpChoice> randomLevelUpChoices(double Function() rng, [int count = 3]) {
     final list = [...GameData.instance.levelUpChoices];

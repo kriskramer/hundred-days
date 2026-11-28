@@ -239,5 +239,752 @@
       "lefty_map_quest_complete"
     ],
     "epilogueComplete": "Lefty's map led you through a ravine the soldiers never watched."
+  },
+  {
+    "id": "rex_old_scent",
+    "companionId": "rex_the_dog",
+    "title": "An Old Scent",
+    "recruitHint": "Rex keeps stopping to smell the same patch of wind. Whatever it is, it lies further along.",
+    "stakes": {
+      "level": "low",
+      "onComplete": {
+        "loyalty": 10,
+        "morale": 3,
+        "flags": [
+          "rex_scent_complete"
+        ]
+      },
+      "onStepFail": {
+        "loyalty": 3
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 8,
+        "narrative": "Rex stops looking back up the road. He is quieter after that."
+      }
+    },
+    "steps": [
+      {
+        "type": "dialogue",
+        "dialogueId": "rex_quest_scent_1",
+        "locationId": 12,
+        "maxLocationId": 24,
+        "label": "Let Rex lead"
+      },
+      {
+        "type": "search",
+        "locationId": 13,
+        "maxLocationId": 27,
+        "label": "Follow the scent",
+        "successDialogueId": "rex_quest_scent_2"
+      }
+    ],
+    "completionFlags": [
+      "rex_scent_complete"
+    ],
+    "epilogueComplete": "Rex is buried, years from now, beside a grey coat and a tin cup on the Qanisi road. You see to it."
+  },
+  {
+    "id": "rex_pack",
+    "companionId": "rex_the_dog",
+    "title": "The Dogs of Marblerock",
+    "recruitHint": "Something out past Zilam has been howling back at Rex at night. He has started answering.",
+    "stakes": {
+      "level": "medium",
+      "onComplete": {
+        "loyalty": 8,
+        "flags": [
+          "rex_pack_complete"
+        ],
+        "companionXp": 20
+      },
+      "onStepFail": {
+        "loyalty": 5
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 10,
+        "narrative": "The howling stops. Rex does not eat that night."
+      }
+    },
+    "steps": [
+      {
+        "type": "dialogue",
+        "dialogueId": "rex_quest_pack_1",
+        "locationId": 20,
+        "maxLocationId": 28,
+        "label": "Listen for the pack"
+      },
+      {
+        "type": "miniboss",
+        "locationId": 21,
+        "maxLocationId": 31,
+        "label": "Face the pack leader",
+        "enemyId": "alpha_dog",
+        "eventId": "quest_rex_pack_fight",
+        "victoryDialogueId": "rex_quest_pack_2",
+        "defeatDialogueId": "rex_quest_pack_lost"
+      }
+    ],
+    "completionFlags": [
+      "rex_pack_complete"
+    ],
+    "epilogueComplete": "They still talk in Kita about the winter the wild dogs kept the bridge clear of orcs, and the scrappy brown one that led them."
+  },
+  {
+    "id": "joe_bad_map",
+    "companionId": "joe",
+    "title": "The Map He Sold",
+    "recruitHint": "Joe once sold a map of Andak Ridge that he had not, strictly, walked. Somebody used it.",
+    "stakes": {
+      "level": "medium",
+      "onComplete": {
+        "loyalty": 10,
+        "flags": [
+          "joe_map_complete"
+        ],
+        "companionXp": 15
+      },
+      "onStepFail": {
+        "loyalty": 5
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 14,
+        "narrative": "Joe looks back at the ridge until he cannot see it. \"Right,\" he says. \"Well. That's done, then.\" He does not joke for a long while."
+      }
+    },
+    "steps": [
+      {
+        "type": "dialogue",
+        "dialogueId": "joe_quest_map_1",
+        "locationId": 44,
+        "maxLocationId": 52,
+        "label": "Hear Joe out"
+      },
+      {
+        "type": "search",
+        "locationId": 45,
+        "maxLocationId": 55,
+        "label": "Search below the ridge",
+        "successDialogueId": "joe_quest_map_2"
+      }
+    ],
+    "completionFlags": [
+      "joe_map_complete"
+    ],
+    "epilogueComplete": "Joe's new map of the eastern road has no guesses on it. The old one hangs in his privy."
+  },
+  {
+    "id": "joe_peak",
+    "companionId": "joe",
+    "title": "A Better Look",
+    "recruitHint": "Joe has an idea about Ormwor's Peak. He says it is for navigation. He is too cheerful for that.",
+    "stakes": {
+      "level": "low",
+      "onComplete": {
+        "loyalty": 8,
+        "morale": 4,
+        "flags": [
+          "joe_peak_complete"
+        ]
+      },
+      "onStepFail": {
+        "loyalty": 3
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 6,
+        "narrative": "\"Another time,\" says Joe, as the peak goes by. There is only the one road and you both know it."
+      }
+    },
+    "steps": [
+      {
+        "type": "visit",
+        "dialogueId": "joe_quest_peak_1",
+        "locationId": 58,
+        "maxLocationId": 63,
+        "label": "Climb Ormwor's Peak"
+      }
+    ],
+    "completionFlags": [
+      "joe_peak_complete"
+    ],
+    "epilogueComplete": "Joe never did tell anyone what he shouted from the top of Ormwor's Peak. Jenn has three guesses, and a verse for each."
+  },
+  {
+    "id": "jenn_song",
+    "companionId": "jenn",
+    "title": "The Song of the Fallen",
+    "recruitHint": "Jenn wants an ending. There is a field, past the Lich's ruin, where they say you can hear one.",
+    "stakes": {
+      "level": "medium",
+      "onComplete": {
+        "loyalty": 12,
+        "flags": [
+          "jenn_song_complete"
+        ],
+        "companionXp": 15
+      },
+      "onStepFail": {
+        "loyalty": 5
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 12,
+        "narrative": "Jenn packs the lute away. \"It had a middle,\" she says. \"It had such a good middle.\""
+      }
+    },
+    "steps": [
+      {
+        "type": "visit",
+        "dialogueId": "jenn_quest_song_1",
+        "locationId": 66,
+        "maxLocationId": 74,
+        "label": "Listen in the Field of the Fallen"
+      },
+      {
+        "type": "visit",
+        "dialogueId": "jenn_quest_song_2",
+        "locationId": 74,
+        "maxLocationId": 84,
+        "label": "Sing for the dead"
+      }
+    ],
+    "completionFlags": [
+      "jenn_song_complete"
+    ],
+    "epilogueComplete": "The Song of the Fallen has four hundred names in it now. Jenn sings all of them. Nobody leaves early."
+  },
+  {
+    "id": "jenn_rival",
+    "companionId": "jenn",
+    "title": "The Man Who Stole the Chorus",
+    "recruitHint": "A singer called Perrin Vale is on this road, taking Roachak's coin, with one of Jenn's tunes.",
+    "stakes": {
+      "level": "low",
+      "onComplete": {
+        "loyalty": 8,
+        "morale": 4,
+        "flags": [
+          "jenn_rival_complete"
+        ]
+      },
+      "onStepFail": {
+        "loyalty": 3
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 8,
+        "narrative": "You hear the tune behind you for a mile. Jenn's jaw does not unclench."
+      }
+    },
+    "steps": [
+      {
+        "type": "visit",
+        "dialogueId": "jenn_quest_rival_1",
+        "locationId": 46,
+        "maxLocationId": 55,
+        "label": "Find Perrin Vale"
+      }
+    ],
+    "completionFlags": [
+      "jenn_rival_complete"
+    ],
+    "epilogueComplete": "Perrin Vale works the docks at Okuna now. He has a lovely voice. He is asked for one song and one song only."
+  },
+  {
+    "id": "mira_list",
+    "companionId": "mira_thorn",
+    "title": "Names on a List",
+    "recruitHint": "Wegum sold a list of names. Mira means to see it. She is not certain she wants company.",
+    "stakes": {
+      "level": "high",
+      "onComplete": {
+        "loyalty": 14,
+        "flags": [
+          "mira_list_complete"
+        ],
+        "companionXp": 25
+      },
+      "onStepFail": {
+        "loyalty": 8
+      },
+      "onQuestFail": {
+        "type": "companion_departure",
+        "departureNarrative": "Mira is gone when you wake. The knot on your pack has been retied, better. \"I said I'd see the list.\"",
+        "epilogueFlag": "mira_list_departed"
+      }
+    },
+    "steps": [
+      {
+        "type": "dialogue",
+        "dialogueId": "mira_quest_list_1",
+        "locationId": 43,
+        "maxLocationId": 53,
+        "label": "Plan the ambush"
+      },
+      {
+        "type": "miniboss",
+        "locationId": 45,
+        "maxLocationId": 58,
+        "label": "Stop Wegum's courier",
+        "enemyId": "wegums_courier",
+        "eventId": "quest_mira_courier_fight",
+        "victoryDialogueId": "mira_quest_list_2",
+        "defeatDialogueId": "mira_quest_list_lost"
+      }
+    ],
+    "completionFlags": [
+      "mira_list_complete"
+    ],
+    "epilogueComplete": "Nobody ever found the list. Four people you have never met sleep better, and do not know why.",
+    "epilogueFailedDeparted": "Mira got her list in the end. You heard it cost her the hand she threw with."
+  },
+  {
+    "id": "mira_vesna",
+    "companionId": "mira_thorn",
+    "title": "The One She Left",
+    "recruitHint": "Mira had a partner, once. She never says the name. She says it in her sleep.",
+    "stakes": {
+      "level": "high",
+      "onComplete": {
+        "loyalty": 16,
+        "flags": [
+          "mira_vesna_complete"
+        ],
+        "companionXp": 35
+      },
+      "onStepFail": {
+        "loyalty": 8
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 22,
+        "narrative": "They have moved the prisoners. There is a ring scratched in the cell wall, and a date, and the date is yesterday."
+      }
+    },
+    "steps": [
+      {
+        "type": "dialogue",
+        "dialogueId": "mira_quest_vesna_1",
+        "locationId": 72,
+        "maxLocationId": 82,
+        "label": "Ask about the name"
+      },
+      {
+        "type": "search",
+        "locationId": 78,
+        "maxLocationId": 88,
+        "label": "Search the Spire cells",
+        "successDialogueId": "mira_quest_vesna_2",
+        "failDialogueId": "mira_quest_vesna_lost"
+      }
+    ],
+    "completionFlags": [
+      "mira_vesna_complete"
+    ],
+    "epilogueComplete": "Two women keep an inn at Lahonis with no sign, no lamps and excellent locks. You have a key."
+  },
+  {
+    "id": "scar_surgeon",
+    "companionId": "scarface",
+    "title": "The Man Who Held the Needle",
+    "recruitHint": "Scarface knows who sewed him up. He would like a word about the stitching.",
+    "stakes": {
+      "level": "medium",
+      "onComplete": {
+        "loyalty": 12,
+        "flags": [
+          "scar_surgeon_complete"
+        ]
+      },
+      "onStepFail": {
+        "loyalty": 5
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 12,
+        "narrative": "\"Forget it,\" says Scarface, when the house is out of sight. He has not forgotten it in eleven years."
+      }
+    },
+    "steps": [
+      {
+        "type": "visit",
+        "dialogueId": "scar_quest_surgeon_1",
+        "locationId": 57,
+        "maxLocationId": 64,
+        "label": "Call at Chesubel's House"
+      }
+    ],
+    "completionFlags": [
+      "scar_surgeon_complete"
+    ],
+    "epilogueComplete": "Scarface has a smile now. Nobody who knew him before thinks it an improvement."
+  },
+  {
+    "id": "scar_bounty",
+    "companionId": "scarface",
+    "title": "Forty Gold",
+    "recruitHint": "Scarface was not the only one who was offered money to find you. He was only the first.",
+    "stakes": {
+      "level": "high",
+      "onComplete": {
+        "loyalty": 12,
+        "flags": [
+          "scar_bounty_complete"
+        ],
+        "companionXp": 25
+      },
+      "onStepFail": {
+        "loyalty": 8
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 16,
+        "narrative": "The second man goes by you in the night. Two of your packs are cut. Scarface was on watch, and knows whose work it is."
+      }
+    },
+    "steps": [
+      {
+        "type": "dialogue",
+        "dialogueId": "scar_quest_bounty_1",
+        "locationId": 66,
+        "maxLocationId": 74,
+        "label": "Hear what Scarface heard"
+      },
+      {
+        "type": "miniboss",
+        "locationId": 67,
+        "maxLocationId": 78,
+        "label": "Meet the second man",
+        "enemyId": "hired_blade",
+        "eventId": "quest_scar_bounty_fight",
+        "victoryDialogueId": "scar_quest_bounty_2",
+        "defeatDialogueId": "scar_quest_bounty_lost"
+      }
+    ],
+    "completionFlags": [
+      "scar_bounty_complete"
+    ],
+    "epilogueComplete": "The price on your head was never claimed. Scarface tried, once, out of curiosity. They would not pay him either."
+  },
+  {
+    "id": "velma_page",
+    "companionId": "velma",
+    "title": "The Missing Page",
+    "recruitHint": "A leaf is torn out of Velma's third book. She believes it was buried with the man who tore it.",
+    "stakes": {
+      "level": "medium",
+      "onComplete": {
+        "loyalty": 10,
+        "flags": [
+          "velma_page_complete"
+        ],
+        "companionXp": 20
+      },
+      "onStepFail": {
+        "loyalty": 5
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 12,
+        "narrative": "Velma closes the third book on its torn edge. \"Well,\" she says. \"One does not always get the whole text.\""
+      }
+    },
+    "steps": [
+      {
+        "type": "search",
+        "locationId": 74,
+        "maxLocationId": 83,
+        "label": "Search Ashga's Crypt",
+        "successDialogueId": "velma_quest_page_1"
+      }
+    ],
+    "completionFlags": [
+      "velma_page_complete"
+    ],
+    "epilogueComplete": "The third book is whole now. Velma has forbidden it to everyone under fifty."
+  },
+  {
+    "id": "velma_student",
+    "companionId": "velma",
+    "title": "The Second Student",
+    "recruitHint": "Roachak was not Velma's only pupil. The other one keeps the stores at Olden's Forge.",
+    "stakes": {
+      "level": "medium",
+      "onComplete": {
+        "loyalty": 12,
+        "flags": [
+          "velma_student_complete"
+        ]
+      },
+      "onStepFail": {
+        "loyalty": 5
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 10,
+        "narrative": "The forge smoke drops behind the hills. \"I should have liked to ask him,\" says Velma."
+      }
+    },
+    "steps": [
+      {
+        "type": "visit",
+        "dialogueId": "velma_quest_student_1",
+        "locationId": 80,
+        "maxLocationId": 86,
+        "label": "Visit Olden's Forge"
+      },
+      {
+        "type": "visit",
+        "dialogueId": "velma_quest_student_2",
+        "locationId": 85,
+        "maxLocationId": 92,
+        "label": "See what Tobin does"
+      }
+    ],
+    "completionFlags": [
+      "velma_student_complete"
+    ],
+    "epilogueComplete": "Tobin teaches children their letters at Nabis. He begins every term with the same question, about a lock."
+  },
+  {
+    "id": "ivan_slate",
+    "companionId": "ivan",
+    "title": "Two Names",
+    "recruitHint": "Ivan has two crossed-out names on his slate. He would not mind seeing where he left them.",
+    "stakes": {
+      "level": "low",
+      "onComplete": {
+        "loyalty": 14,
+        "flags": [
+          "ivan_slate_complete"
+        ],
+        "companionXp": 20
+      },
+      "onStepFail": {
+        "loyalty": 3
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 8,
+        "narrative": "Ivan looks back toward Black Honor. \"Contract's done,\" he says, to nobody on your payroll."
+      }
+    },
+    "steps": [
+      {
+        "type": "search",
+        "locationId": 94,
+        "maxLocationId": 99,
+        "label": "Search for the two names",
+        "successDialogueId": "ivan_quest_slate_1"
+      },
+      {
+        "type": "visit",
+        "dialogueId": "ivan_quest_slate_2",
+        "locationId": 100,
+        "maxLocationId": 104,
+        "label": "Carry word into Nabis"
+      }
+    ],
+    "completionFlags": [
+      "ivan_slate_complete"
+    ],
+    "epilogueComplete": "Ivan's slate hangs in a kitchen in Nabis. Three names. None of them crossed out."
+  },
+  {
+    "id": "ivan_offer",
+    "companionId": "ivan",
+    "title": "A Better Offer",
+    "recruitHint": "Everybody who works for coin gets a better offer eventually. Ivan would rather you heard it too.",
+    "stakes": {
+      "level": "high",
+      "onComplete": {
+        "loyalty": 12,
+        "flags": [
+          "ivan_offer_complete"
+        ],
+        "companionXp": 20
+      },
+      "onStepFail": {
+        "loyalty": 8
+      },
+      "onQuestFail": {
+        "type": "companion_departure",
+        "departureNarrative": "\"Nothing personal,\" says Ivan. He leaves the slate behind, with your name on it. It has not been crossed out.",
+        "epilogueFlag": "ivan_offer_departed"
+      }
+    },
+    "steps": [
+      {
+        "type": "visit",
+        "dialogueId": "ivan_quest_offer_1",
+        "locationId": 99,
+        "maxLocationId": 108,
+        "label": "Hear the offer"
+      }
+    ],
+    "completionFlags": [
+      "ivan_offer_complete"
+    ],
+    "epilogueComplete": "They asked Ivan afterwards what he had been paid. \"Enough,\" he said, and it was the first lie anyone had caught him in.",
+    "epilogueFailedDeparted": "Ivan took the better offer. He gave them reliable. You hear he would not fight on the day."
+  },
+  {
+    "id": "ick_parliament",
+    "companionId": "ick_the_rat",
+    "title": "The Parliament",
+    "recruitHint": "Ick has drawn a circle, and put your pebble in the middle of it. It looks like an invitation.",
+    "stakes": {
+      "level": "low",
+      "onComplete": {
+        "loyalty": 10,
+        "flags": [
+          "ick_parliament_complete"
+        ],
+        "companionXp": 20
+      },
+      "onStepFail": {
+        "loyalty": 3
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 6,
+        "narrative": "Ick looks back at Nabis, and rubs out the circle with one foot."
+      }
+    },
+    "steps": [
+      {
+        "type": "visit",
+        "dialogueId": "ick_quest_parliament_1",
+        "locationId": 99,
+        "maxLocationId": 104,
+        "label": "Follow Ick under Nabis"
+      }
+    ],
+    "completionFlags": [
+      "ick_parliament_complete"
+    ],
+    "epilogueComplete": "There is a crust on the step of every house in Nabis on the last night of the year. Nobody there remembers who began it."
+  },
+  {
+    "id": "ick_cell",
+    "companionId": "ick_the_rat",
+    "title": "What the Pebbles Said",
+    "recruitHint": "One pebble in Ick's drawing has a scratch on it. He keeps turning it over.",
+    "stakes": {
+      "level": "medium",
+      "onComplete": {
+        "loyalty": 10,
+        "flags": [
+          "ick_cell_complete"
+        ],
+        "companionXp": 20
+      },
+      "onStepFail": {
+        "loyalty": 5
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 8,
+        "narrative": "Ick carries the scratched pebble another mile, and then puts it down."
+      }
+    },
+    "steps": [
+      {
+        "type": "search",
+        "locationId": 105,
+        "maxLocationId": 114,
+        "label": "Dig where Ick scratches",
+        "successDialogueId": "ick_quest_cell_1"
+      }
+    ],
+    "completionFlags": [
+      "ick_cell_complete"
+    ],
+    "epilogueComplete": "The prisoner's name was Adela. You had it cut in stone, small and low down, where a rat could read it."
+  },
+  {
+    "id": "glub_lesson",
+    "companionId": "glubglub_the_goblin",
+    "title": "Something Terrible",
+    "recruitHint": "Glubglub would like to be taught to be terrible. He has brought a small stick to take notes with.",
+    "stakes": {
+      "level": "low",
+      "onComplete": {
+        "loyalty": 12,
+        "flags": [
+          "glub_lesson_complete"
+        ],
+        "companionXp": 25
+      },
+      "onStepFail": {
+        "loyalty": 3
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 8,
+        "narrative": "Glubglub puts away the stick. \"Busy,\" he tells himself. \"Terrible ones are very busy.\""
+      }
+    },
+    "steps": [
+      {
+        "type": "dialogue",
+        "dialogueId": "glub_quest_lesson_1",
+        "locationId": 104,
+        "maxLocationId": 110,
+        "label": "Teach Glubglub"
+      },
+      {
+        "type": "visit",
+        "dialogueId": "glub_quest_lesson_2",
+        "locationId": 109,
+        "maxLocationId": 117,
+        "label": "See what Glubglub did"
+      }
+    ],
+    "completionFlags": [
+      "glub_lesson_complete"
+    ],
+    "epilogueComplete": "There is a goblin king under Colrandrir who pays his debts, returns what he borrows, and is spoken of with absolute horror."
+  },
+  {
+    "id": "glub_stone",
+    "companionId": "glubglub_the_goblin",
+    "title": "The Wrong Stone",
+    "recruitHint": "There is a spare altar stone, says Glubglub. It is the wrong one. It is VERY wrong. He knows where it is.",
+    "stakes": {
+      "level": "high",
+      "onComplete": {
+        "loyalty": 12,
+        "flags": [
+          "glub_stone_complete"
+        ],
+        "companionXp": 20
+      },
+      "onStepFail": {
+        "loyalty": 8
+      },
+      "onQuestFail": {
+        "type": "loyalty_crash",
+        "amount": 14,
+        "narrative": "Someone has moved the spare stone. Glubglub holds up his hands to show you how big it was, and his lip trembles."
+      }
+    },
+    "steps": [
+      {
+        "type": "search",
+        "locationId": 106,
+        "maxLocationId": 117,
+        "label": "Find the spare altar stone",
+        "successDialogueId": "glub_quest_stone_1",
+        "failDialogueId": "glub_quest_stone_lost"
+      }
+    ],
+    "completionFlags": [
+      "glub_stone_complete"
+    ],
+    "epilogueComplete": "Scholars are still arguing about the altar at Roachak's castle. One of the stones is upside down. It has teeth marks on it."
   }
 ]

@@ -53,12 +53,14 @@ bool evalConditions(
       !g.companions.any((x) => x.def.archetype == c.requiredCompanionArchetype)) {
     return false;
   }
-  if (c.minCompanionLoyalty != null &&
-      !g.companions.any((x) => x.loyalty >= c.minCompanionLoyalty!)) {
+  // Loyalty is the named companion's when there is one, otherwise anyone's.
+  final loyal = c.requiredCompanionId == null
+      ? g.companions
+      : g.companions.where((x) => x.id == c.requiredCompanionId);
+  if (c.minCompanionLoyalty != null && !loyal.any((x) => x.loyalty >= c.minCompanionLoyalty!)) {
     return false;
   }
-  if (c.maxCompanionLoyalty != null &&
-      !g.companions.any((x) => x.loyalty <= c.maxCompanionLoyalty!)) {
+  if (c.maxCompanionLoyalty != null && !loyal.any((x) => x.loyalty <= c.maxCompanionLoyalty!)) {
     return false;
   }
   if (c.forbiddenCompanionId != null && g.hasCompanion(c.forbiddenCompanionId!)) return false;

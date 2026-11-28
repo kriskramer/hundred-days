@@ -12660,7 +12660,10 @@
             "text": "...",
             "tone": "cunning",
             "outcome": {
-              "nextNodeId": null
+              "nextNodeId": null,
+              "eventTrigger": {
+                "type": "reveal_paths"
+              }
             }
           }
         ]
@@ -14321,6 +14324,2701 @@
       }
     },
     "displayName": "Dain",
+    "canSteal": false
+  },
+  {
+    "id": "rex_quest_scent_1",
+    "title": "An Old Scent",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "rex_the_dog"
+    },
+    "rootNodeId": "rex_quest_scent_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "rex_the_dog"
+    ],
+    "nodes": {
+      "rex_quest_scent_1__a": {
+        "id": "rex_quest_scent_1__a",
+        "speakerName": "Narrator",
+        "text": "Rex stops dead with one paw up. He looks off the road, then at you, then off the road again. He has never once asked you for anything that was not food.",
+        "choices": [
+          {
+            "id": "rex_quest_scent_1__a_1",
+            "text": "\"Go on, then. Show me.\"",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": null,
+              "xpGained": 4
+            }
+          },
+          {
+            "id": "rex_quest_scent_1__a_2",
+            "text": "\"Not now. Soon.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null,
+              "eventTrigger": {
+                "type": "quest_hold"
+              }
+            }
+          },
+          {
+            "id": "rex_quest_scent_1__a_3",
+            "text": "Whistle him on. There is no time for this.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "rex_quest_scent_1__no",
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          }
+        ]
+      },
+      "rex_quest_scent_1__no": {
+        "id": "rex_quest_scent_1__no",
+        "speakerName": "Narrator",
+        "text": "He comes. He always comes. He walks on your far side for the rest of the day.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Rex",
+    "canSteal": false
+  },
+  {
+    "id": "rex_quest_scent_2",
+    "title": "The Grey Coat",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "rex_the_dog"
+    },
+    "rootNodeId": "rex_quest_scent_2__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "rex_the_dog"
+    ],
+    "nodes": {
+      "rex_quest_scent_2__a": {
+        "id": "rex_quest_scent_2__a",
+        "speakerName": "Narrator",
+        "text": "Under a thorn bank, a man in a grey coat has been dead since the spring. Rex lies down beside him in a hollow that is already the shape of a dog. There is a purse on the belt, and a good cloak.",
+        "choices": [
+          {
+            "id": "rex_quest_scent_2__a_1",
+            "text": "Spend the day digging him a proper grave.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "rex_quest_scent_2__grave",
+              "resourceDelta": {
+                "daysSpent": 1
+              },
+              "moraleDelta": 6,
+              "reputationDelta": 2,
+              "companionEffect": {
+                "type": "loyalty_boost",
+                "companionId": "rex_the_dog",
+                "magnitude": 8
+              },
+              "eventTrigger": {
+                "type": "item_gain",
+                "payload": "warm_cloak"
+              }
+            }
+          },
+          {
+            "id": "rex_quest_scent_2__a_2",
+            "text": "Cover him with stones, take the cloak, and go.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "rex_quest_scent_2__stones",
+              "moraleDelta": 2,
+              "eventTrigger": {
+                "type": "item_gain",
+                "payload": "warm_cloak"
+              }
+            }
+          },
+          {
+            "id": "rex_quest_scent_2__a_3",
+            "text": "Take the purse as well.",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "rex_quest_scent_2__purse",
+              "resourceDelta": {
+                "gold": 22
+              },
+              "reputationDelta": -3,
+              "companionEffect": {
+                "type": "loyalty_loss",
+                "companionId": "rex_the_dog",
+                "magnitude": 6
+              }
+            }
+          }
+        ]
+      },
+      "rex_quest_scent_2__grave": {
+        "id": "rex_quest_scent_2__grave",
+        "speakerName": "Narrator",
+        "text": "Rex watches every shovelful. When it is done he takes the stick he has been saving, sets it down on the turned earth, and trots back to the road ahead of you.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "rex_quest_scent_2__stones": {
+        "id": "rex_quest_scent_2__stones",
+        "speakerName": "Narrator",
+        "text": "Rex noses one stone into a better place. He looks back twice, and then not again.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "rex_quest_scent_2__purse": {
+        "id": "rex_quest_scent_2__purse",
+        "speakerName": "Narrator",
+        "text": "The purse is heavier than you hoped. So is the way he watches you count it.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Rex",
+    "canSteal": false
+  },
+  {
+    "id": "rex_quest_pack_1",
+    "title": "Eyes in the Grass",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "rex_the_dog"
+    },
+    "rootNodeId": "rex_quest_pack_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "rex_the_dog"
+    ],
+    "nodes": {
+      "rex_quest_pack_1__a": {
+        "id": "rex_quest_pack_1__a",
+        "speakerName": "Narrator",
+        "text": "Twelve pairs of eyes in the tall grass. The largest belongs to a grey brute with one ear. Rex is a third her size. He puts himself between you and her, and every hair on him stands up.",
+        "choices": [
+          {
+            "id": "rex_quest_pack_1__a_1",
+            "text": "Draw, and stand beside him.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": null,
+              "xpGained": 5
+            }
+          },
+          {
+            "id": "rex_quest_pack_1__a_2",
+            "text": "Throw down food and back away.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "rex_quest_pack_1__feed",
+              "resourceDelta": {
+                "food": -3
+              },
+              "reputationDelta": 0,
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          },
+          {
+            "id": "rex_quest_pack_1__a_3",
+            "text": "Not today. Step back slowly.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null,
+              "eventTrigger": {
+                "type": "quest_hold"
+              }
+            }
+          }
+        ]
+      },
+      "rex_quest_pack_1__feed": {
+        "id": "rex_quest_pack_1__feed",
+        "speakerName": "Narrator",
+        "text": "The grey one eats, and lets you leave, and by the look of it thinks less of you both.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Rex",
+    "canSteal": false
+  },
+  {
+    "id": "rex_quest_pack_2",
+    "title": "The One in Front",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "rex_the_dog"
+    },
+    "rootNodeId": "rex_quest_pack_2__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "rex_the_dog"
+    ],
+    "nodes": {
+      "rex_quest_pack_2__a": {
+        "id": "rex_quest_pack_2__a",
+        "speakerName": "Narrator",
+        "text": "The grey one rolls over in the grass and shows her throat. Rex stands over her for the space of one breath and then, being Rex, licks her nose. The rest come out of the grass behind him.",
+        "choices": [
+          {
+            "id": "rex_quest_pack_2__a_1",
+            "text": "\"Can they hold a bridge?\"",
+            "tone": "cunning",
+            "outcome": {
+              "nextNodeId": "rex_quest_pack_2__bridge",
+              "xpGained": 10,
+              "flagsSet": [
+                "rex_pack_bridge"
+              ]
+            }
+          },
+          {
+            "id": "rex_quest_pack_2__a_2",
+            "text": "Let them hunt with you for a day.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "rex_quest_pack_2__hunt",
+              "resourceDelta": {
+                "daysSpent": 1,
+                "food": 8
+              }
+            }
+          }
+        ]
+      },
+      "rex_quest_pack_2__bridge": {
+        "id": "rex_quest_pack_2__bridge",
+        "speakerName": "Narrator",
+        "text": "You feel foolish asking. But at dusk, when you look back, there are shapes pacing you on either side of the road, all the way toward Samson's Bridge.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "rex_quest_pack_2__hunt": {
+        "id": "rex_quest_pack_2__hunt",
+        "speakerName": "Narrator",
+        "text": "They run down two deer before noon. You have not eaten like this since Okuna. At nightfall they are gone, and the pack is yours in no way that will help you later.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Rex",
+    "canSteal": false
+  },
+  {
+    "id": "rex_quest_pack_lost",
+    "title": "Beaten Off",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "rex_the_dog"
+    },
+    "rootNodeId": "rex_quest_pack_lost__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "rex_the_dog"
+    ],
+    "nodes": {
+      "rex_quest_pack_lost__a": {
+        "id": "rex_quest_pack_lost__a",
+        "speakerName": "Narrator",
+        "text": "You carry Rex the last half mile. He is furious about it.",
+        "choices": [
+          {
+            "id": "rex_quest_pack_lost__a_1",
+            "text": "\"Next time.\"",
+            "tone": "humorous",
+            "outcome": {
+              "nextNodeId": null
+            }
+          }
+        ]
+      }
+    },
+    "displayName": "Rex",
+    "canSteal": false
+  },
+  {
+    "id": "joe_quest_map_1",
+    "title": "The Map He Sold",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "joe"
+    },
+    "rootNodeId": "joe_quest_map_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "joe"
+    ],
+    "nodes": {
+      "joe_quest_map_1__a": {
+        "id": "joe_quest_map_1__a",
+        "speakerName": "Joe",
+        "speakerPortraitId": "portrait_joe",
+        "text": "Joe is holding a map that somebody dropped. It is a good, clear map. He has gone a bad colour. \"That's mine. That's my hand. I drew that ridge from a fellow who'd heard about it.\" He turns it round. \"There's no pass there. There's a cliff.\"",
+        "choices": [
+          {
+            "id": "joe_quest_map_1__a_1",
+            "text": "\"Then we go and look for whoever bought it.\"",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": null,
+              "xpGained": 5
+            }
+          },
+          {
+            "id": "joe_quest_map_1__a_2",
+            "text": "\"Come back to it. We aren't ready.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null,
+              "eventTrigger": {
+                "type": "quest_hold"
+              }
+            }
+          },
+          {
+            "id": "joe_quest_map_1__a_3",
+            "text": "\"They bought a map. It isn't your fault they believed it.\"",
+            "tone": "cunning",
+            "outcome": {
+              "nextNodeId": "joe_quest_map_1__shrug",
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          }
+        ]
+      },
+      "joe_quest_map_1__shrug": {
+        "id": "joe_quest_map_1__shrug",
+        "speakerName": "Joe",
+        "speakerPortraitId": "portrait_joe",
+        "text": "\"No,\" says Joe. \"It's exactly my fault, that's the trouble with it.\"",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Joe",
+    "canSteal": false
+  },
+  {
+    "id": "joe_quest_map_2",
+    "title": "Below the Cliff",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "joe"
+    },
+    "rootNodeId": "joe_quest_map_2__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "joe"
+    ],
+    "nodes": {
+      "joe_quest_map_2__a": {
+        "id": "joe_quest_map_2__a",
+        "speakerName": "Joe",
+        "speakerPortraitId": "portrait_joe",
+        "text": "Nine of them, camped under an overhang with two mules and a child. They have been walking up and down that cliff for a week looking for a pass that is not there. The old woman in charge looks at Joe's face, and knows.",
+        "choices": [
+          {
+            "id": "joe_quest_map_2__a_1",
+            "text": "Walk them out to the road. It costs you the day, and some bread.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "joe_quest_map_2__out",
+              "resourceDelta": {
+                "daysSpent": 1,
+                "food": -2
+              },
+              "reputationDelta": 5,
+              "moraleDelta": 6,
+              "flagsSet": [
+                "joe_map_rescue"
+              ]
+            }
+          },
+          {
+            "id": "joe_quest_map_2__a_2",
+            "text": "Trade: your directions for what they know of the hidden ways.",
+            "tone": "cunning",
+            "outcome": {
+              "nextNodeId": "joe_quest_map_2__trade",
+              "reputationDelta": 1,
+              "eventTrigger": {
+                "type": "reveal_paths"
+              }
+            }
+          },
+          {
+            "id": "joe_quest_map_2__a_3",
+            "text": "Sell them a better map.",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "joe_quest_map_2__sell",
+              "resourceDelta": {
+                "gold": 24
+              },
+              "reputationDelta": -5,
+              "companionEffect": {
+                "type": "loyalty_loss",
+                "companionId": "joe",
+                "magnitude": 10
+              }
+            }
+          }
+        ]
+      },
+      "joe_quest_map_2__out": {
+        "id": "joe_quest_map_2__out",
+        "speakerName": "Joe",
+        "speakerPortraitId": "portrait_joe",
+        "text": "He carries the child the whole way and apologises to her at every bend. At the road the old woman hits him once with her hat, and then straightens his collar.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "joe_quest_map_2__trade": {
+        "id": "joe_quest_map_2__trade",
+        "speakerName": "Joe",
+        "speakerPortraitId": "portrait_joe",
+        "text": "They have tried every goat track between here and the mountains. \"That one goes,\" they tell you, and \"that one, if you're thin.\" Joe writes it all down, and walks each one with a finger twice.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "joe_quest_map_2__sell": {
+        "id": "joe_quest_map_2__sell",
+        "speakerName": "Joe",
+        "speakerPortraitId": "portrait_joe",
+        "text": "He draws it. It is the best map he has ever drawn. He gives you the money as though it were hot.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Joe",
+    "canSteal": false
+  },
+  {
+    "id": "joe_quest_peak_1",
+    "title": "Ormwor's Peak",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "joe"
+    },
+    "rootNodeId": "joe_quest_peak_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "joe"
+    ],
+    "nodes": {
+      "joe_quest_peak_1__a": {
+        "id": "joe_quest_peak_1__a",
+        "speakerName": "Joe",
+        "speakerPortraitId": "portrait_joe",
+        "text": "\"Half a day up, half a day down, and you can see every track from here to the mountains. I bet Jenn I'd stand on it before I was forty.\" He considers. \"I'm forty in a week.\"",
+        "choices": [
+          {
+            "id": "joe_quest_peak_1__a_1",
+            "text": "Climb it with him.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "joe_quest_peak_1__top",
+              "resourceDelta": {
+                "daysSpent": 1
+              },
+              "moraleDelta": 6,
+              "eventTrigger": {
+                "type": "reveal_paths"
+              }
+            }
+          },
+          {
+            "id": "joe_quest_peak_1__a_2",
+            "text": "Send him up alone and forage while you wait.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "joe_quest_peak_1__alone",
+              "resourceDelta": {
+                "daysSpent": 1,
+                "food": 3
+              }
+            }
+          },
+          {
+            "id": "joe_quest_peak_1__a_3",
+            "text": "\"We cannot spare a day for a bet.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "joe_quest_peak_1__no",
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          },
+          {
+            "id": "joe_quest_peak_1__a_4",
+            "text": "Jenn laces her boots. \"Loser carries the lute.\"",
+            "tone": "humorous",
+            "conditions": {
+              "requiredCompanionId": "jenn"
+            },
+            "outcome": {
+              "nextNodeId": "joe_quest_peak_1__race",
+              "resourceDelta": {
+                "daysSpent": 1
+              },
+              "moraleDelta": 10,
+              "eventTrigger": {
+                "type": "reveal_paths"
+              }
+            }
+          }
+        ]
+      },
+      "joe_quest_peak_1__top": {
+        "id": "joe_quest_peak_1__top",
+        "speakerName": "Joe",
+        "speakerPortraitId": "portrait_joe",
+        "text": "The whole road lies below you like something dropped. Joe points out four ways nobody has ever written down, and then is quiet, and then bellows something rude at the horizon. It comes back twice.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "joe_quest_peak_1__alone": {
+        "id": "joe_quest_peak_1__alone",
+        "speakerName": "Narrator",
+        "text": "He comes down after dark, scraped and insufferable. You have a pack full of roots, and no better idea where you are going.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "joe_quest_peak_1__no": {
+        "id": "joe_quest_peak_1__no",
+        "speakerName": "Joe",
+        "speakerPortraitId": "portrait_joe",
+        "text": "\"No, no. Quite right.\" He looks up at it once more. \"It'll still be there. I won't, but it will.\"",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "joe_quest_peak_1__race": {
+        "id": "joe_quest_peak_1__race",
+        "speakerName": "Jenn",
+        "text": "She wins by a hair. Joe disputes the hair. From the top they argue the whole road out, every fork and ford of it, and you have only to write it down.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Joe",
+    "canSteal": false
+  },
+  {
+    "id": "jenn_quest_song_1",
+    "title": "The Field of the Fallen",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "jenn"
+    },
+    "rootNodeId": "jenn_quest_song_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "jenn"
+    ],
+    "nodes": {
+      "jenn_quest_song_1__a": {
+        "id": "jenn_quest_song_1__a",
+        "speakerName": "Jenn",
+        "speakerPortraitId": "portrait_jenn",
+        "text": "The wind over the old battlefield has a shape to it. Jenn stands with her head on one side. \"That's not wind. That's a chorus. It's just that nobody's left to do the verse.\" She sits down among the cairns. \"I'd need the night. It won't be a nice one.\"",
+        "choices": [
+          {
+            "id": "jenn_quest_song_1__a_1",
+            "text": "Sit up with her and learn it.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "jenn_quest_song_1__night",
+              "resourceDelta": {
+                "daysSpent": 1
+              },
+              "moraleDelta": -6,
+              "xpGained": 8
+            }
+          },
+          {
+            "id": "jenn_quest_song_1__a_2",
+            "text": "\"Learn it. I'll get what sleep I can.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "jenn_quest_song_1__sleep",
+              "resourceDelta": {
+                "daysSpent": 1,
+                "health": 8
+              },
+              "moraleDelta": -2,
+              "companionEffect": {
+                "type": "loyalty_loss",
+                "companionId": "jenn",
+                "magnitude": 3
+              }
+            }
+          },
+          {
+            "id": "jenn_quest_song_1__a_3",
+            "text": "\"Further on. Not here.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null,
+              "eventTrigger": {
+                "type": "quest_hold"
+              }
+            }
+          },
+          {
+            "id": "jenn_quest_song_1__a_4",
+            "text": "\"The dead can keep their song.\"",
+            "tone": "intimidating",
+            "outcome": {
+              "nextNodeId": "jenn_quest_song_1__no",
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          }
+        ]
+      },
+      "jenn_quest_song_1__night": {
+        "id": "jenn_quest_song_1__night",
+        "speakerName": "Narrator",
+        "text": "They are farm boys, mostly. They want you to know the names of their dogs. By morning Jenn is hoarse, and you know the tune, and you would give a great deal not to.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "jenn_quest_song_1__sleep": {
+        "id": "jenn_quest_song_1__sleep",
+        "speakerName": "Jenn",
+        "speakerPortraitId": "portrait_jenn",
+        "text": "You dream it anyway. In the morning she has nineteen verses, and will not look at you until noon.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "jenn_quest_song_1__no": {
+        "id": "jenn_quest_song_1__no",
+        "speakerName": "Jenn",
+        "speakerPortraitId": "portrait_jenn",
+        "text": "\"They did,\" says Jenn. \"That's what's wrong with them.\"",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Jenn",
+    "canSteal": false
+  },
+  {
+    "id": "jenn_quest_song_2",
+    "title": "The Verse",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "jenn"
+    },
+    "rootNodeId": "jenn_quest_song_2__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "jenn"
+    ],
+    "nodes": {
+      "jenn_quest_song_2__a": {
+        "id": "jenn_quest_song_2__a",
+        "speakerName": "Jenn",
+        "speakerPortraitId": "portrait_jenn",
+        "text": "There are shapes standing along the road in the dusk, all facing east, all waiting for the same rider. Jenn tunes. Her hands are not steady. \"If I'm right, they'll listen. If I'm wrong, they'll listen.\"",
+        "choices": [
+          {
+            "id": "jenn_quest_song_2__a_1",
+            "text": "Stand beside her and take the low part.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "jenn_quest_song_2__sing",
+              "moraleDelta": 8,
+              "reputationDelta": 2,
+              "flagsSet": [
+                "jenn_song_sung"
+              ]
+            }
+          },
+          {
+            "id": "jenn_quest_song_2__a_2",
+            "text": "Use their stillness to search the road for what they dropped.",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "jenn_quest_song_2__rob",
+              "resourceDelta": {
+                "gold": 30
+              },
+              "reputationDelta": -4,
+              "moraleDelta": -6,
+              "companionEffect": {
+                "type": "loyalty_loss",
+                "companionId": "jenn",
+                "magnitude": 14
+              }
+            }
+          }
+        ]
+      },
+      "jenn_quest_song_2__sing": {
+        "id": "jenn_quest_song_2__sing",
+        "speakerName": "Narrator",
+        "text": "One by one they turn to face you instead. A boy with half a jaw mouths the name of his dog. When it is over the road is empty, and something a long way east has lost count of its men.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "jenn_quest_song_2__rob": {
+        "id": "jenn_quest_song_2__rob",
+        "speakerName": "Jenn",
+        "speakerPortraitId": "portrait_jenn",
+        "text": "She sees you at it and does not stop, because if she stops they will move. She sings it to the end. She does not sing again for some time.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Jenn",
+    "canSteal": false
+  },
+  {
+    "id": "jenn_quest_rival_1",
+    "title": "Perrin Vale",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "jenn"
+    },
+    "rootNodeId": "jenn_quest_rival_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "jenn"
+    ],
+    "nodes": {
+      "jenn_quest_rival_1__a": {
+        "id": "jenn_quest_rival_1__a",
+        "speakerName": "Narrator",
+        "text": "A silk-coated man on a wagon is singing to forty frightened farmers about how peaceful things will be under Roachak. The words are his. \"That,\" says Jenn, \"is the chorus of the goat song.\"",
+        "choices": [
+          {
+            "id": "jenn_quest_rival_1__a_1",
+            "text": "Push her up onto the wagon.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "jenn_quest_rival_1__duel",
+              "reputationDelta": 4,
+              "moraleDelta": 5,
+              "resourceDelta": {
+                "gold": 8
+              }
+            }
+          },
+          {
+            "id": "jenn_quest_rival_1__a_2",
+            "text": "Pay him fifteen to sing something else.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "jenn_quest_rival_1__pay",
+              "resourceDelta": {
+                "gold": -15
+              },
+              "reputationDelta": 1,
+              "eventTrigger": {
+                "type": "reveal_paths"
+              }
+            }
+          },
+          {
+            "id": "jenn_quest_rival_1__a_3",
+            "text": "Put your boot through his lute, and take the hat.",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "jenn_quest_rival_1__hat",
+              "resourceDelta": {
+                "gold": 18
+              },
+              "reputationDelta": -5,
+              "moraleDelta": 3,
+              "companionEffect": {
+                "type": "loyalty_boost",
+                "companionId": "jenn",
+                "magnitude": 2
+              }
+            }
+          },
+          {
+            "id": "jenn_quest_rival_1__a_4",
+            "text": "\"He's not worth the hour.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "jenn_quest_rival_1__no",
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          }
+        ]
+      },
+      "jenn_quest_rival_1__duel": {
+        "id": "jenn_quest_rival_1__duel",
+        "speakerName": "Jenn",
+        "speakerPortraitId": "portrait_jenn",
+        "text": "She gives them the goat song, all of it, with the gestures. By the second verse they are weeping with laughter. By the third they have turned the wagon round. Somebody passes a hat.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "jenn_quest_rival_1__pay": {
+        "id": "jenn_quest_rival_1__pay",
+        "speakerName": "Narrator",
+        "text": "He takes it with relief. He has been everywhere on this road under safe-conduct, and tells you the ways he used, and that he would have done it for ten.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "jenn_quest_rival_1__hat": {
+        "id": "jenn_quest_rival_1__hat",
+        "speakerName": "Jenn",
+        "speakerPortraitId": "portrait_jenn",
+        "text": "\"I was going to be magnanimous,\" Jenn says, not displeased. The farmers scatter. They will remember the boot, and whose it was.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "jenn_quest_rival_1__no": {
+        "id": "jenn_quest_rival_1__no",
+        "speakerName": "Jenn",
+        "speakerPortraitId": "portrait_jenn",
+        "text": "\"No,\" she agrees, looking at the farmers. \"He isn't.\"",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Jenn",
+    "canSteal": false
+  },
+  {
+    "id": "mira_quest_list_1",
+    "title": "The Courier",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "mira_thorn"
+    },
+    "rootNodeId": "mira_quest_list_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "mira_thorn"
+    ],
+    "nodes": {
+      "mira_quest_list_1__a": {
+        "id": "mira_quest_list_1__a",
+        "speakerName": "Mira",
+        "speakerPortraitId": "portrait_mira",
+        "text": "\"Courier. One man, good horse, better blade. He'll water at the next creek because they always do.\" She draws it in the dirt with a knife. \"Two ways. We meet him. Or you wait here while I do it, and I come back or I don't.\"",
+        "choices": [
+          {
+            "id": "mira_quest_list_1__a_1",
+            "text": "\"We meet him together.\"",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": null,
+              "companionEffect": {
+                "type": "loyalty_boost",
+                "companionId": "mira_thorn",
+                "magnitude": 4
+              }
+            }
+          },
+          {
+            "id": "mira_quest_list_1__a_2",
+            "text": "Put down ten gold for bait, and dig in by the water.",
+            "tone": "cunning",
+            "outcome": {
+              "nextNodeId": null,
+              "resourceDelta": {
+                "gold": -10
+              },
+              "flagsSet": [
+                "mira_courier_bait"
+              ],
+              "xpGained": 6
+            }
+          },
+          {
+            "id": "mira_quest_list_1__a_3",
+            "text": "\"Not yet. Let me get my breath.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null,
+              "eventTrigger": {
+                "type": "quest_hold"
+              }
+            }
+          },
+          {
+            "id": "mira_quest_list_1__a_4",
+            "text": "\"Let him ride. It's only a list.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "mira_quest_list_1__no",
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          }
+        ]
+      },
+      "mira_quest_list_1__no": {
+        "id": "mira_quest_list_1__no",
+        "speakerName": "Mira",
+        "speakerPortraitId": "portrait_mira",
+        "text": "\"Yes,\" Mira says. \"It's only a list.\" That is the last thing she says that day.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Mira",
+    "canSteal": false
+  },
+  {
+    "id": "mira_quest_list_2",
+    "title": "The List",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "mira_thorn"
+    },
+    "rootNodeId": "mira_quest_list_2__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "mira_thorn"
+    ],
+    "nodes": {
+      "mira_quest_list_2__a": {
+        "id": "mira_quest_list_2__a",
+        "speakerName": "Mira",
+        "speakerPortraitId": "portrait_mira",
+        "text": "Thirty names in a clerk's neat hand, each with a sum beside it. Hers is eleventh. She runs a thumb down the rest and stops at the last one. It is yours. It is worth more than hers. She seems faintly put out.",
+        "choices": [
+          {
+            "id": "mira_quest_list_2__a_1",
+            "text": "Burn it.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "mira_quest_list_2__burn",
+              "reputationDelta": 3,
+              "moraleDelta": 4,
+              "companionEffect": {
+                "type": "loyalty_boost",
+                "companionId": "mira_thorn",
+                "magnitude": 6
+              },
+              "flagsSet": [
+                "mira_list_burned"
+              ]
+            }
+          },
+          {
+            "id": "mira_quest_list_2__a_2",
+            "text": "Keep it. Thirty people will pay to be told.",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "mira_quest_list_2__keep",
+              "resourceDelta": {
+                "gold": 45
+              },
+              "reputationDelta": -6,
+              "companionEffect": {
+                "type": "loyalty_loss",
+                "companionId": "mira_thorn",
+                "magnitude": 8
+              }
+            }
+          },
+          {
+            "id": "mira_quest_list_2__a_3",
+            "text": "Copy out the routes on the back, then burn it.",
+            "tone": "cunning",
+            "outcome": {
+              "nextNodeId": "mira_quest_list_2__copy",
+              "resourceDelta": {
+                "daysSpent": 1
+              },
+              "eventTrigger": {
+                "type": "reveal_paths"
+              }
+            }
+          }
+        ]
+      },
+      "mira_quest_list_2__burn": {
+        "id": "mira_quest_list_2__burn",
+        "speakerName": "Mira",
+        "speakerPortraitId": "portrait_mira",
+        "text": "It goes up quickly. \"He reads off it, you know,\" says Mira. \"The white one. He can't follow what isn't written.\" She watches until the last corner is gone.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "mira_quest_list_2__keep": {
+        "id": "mira_quest_list_2__keep",
+        "speakerName": "Mira",
+        "speakerPortraitId": "portrait_mira",
+        "text": "\"That's what Wegum said.\" She hands it over by one edge.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "mira_quest_list_2__copy": {
+        "id": "mira_quest_list_2__copy",
+        "speakerName": "Mira",
+        "speakerPortraitId": "portrait_mira",
+        "text": "On the back the courier kept his own notes: every quiet way between here and the mountains. It takes you until dark. Mira does not sleep while the thing is still in one piece.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Mira",
+    "canSteal": false
+  },
+  {
+    "id": "mira_quest_list_lost",
+    "title": "Hoofbeats",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "mira_thorn"
+    },
+    "rootNodeId": "mira_quest_list_lost__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "mira_thorn"
+    ],
+    "nodes": {
+      "mira_quest_list_lost__a": {
+        "id": "mira_quest_list_lost__a",
+        "speakerName": "Mira",
+        "speakerPortraitId": "portrait_mira",
+        "text": "Hoofbeats, going away. Mira sits down in the creek. After a while she gets up.",
+        "choices": [
+          {
+            "id": "mira_quest_list_lost__a_1",
+            "text": "Offer a hand.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null
+            }
+          }
+        ]
+      }
+    },
+    "displayName": "Mira",
+    "canSteal": false
+  },
+  {
+    "id": "mira_quest_vesna_1",
+    "title": "The One She Left",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "mira_thorn"
+    },
+    "rootNodeId": "mira_quest_vesna_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "mira_thorn"
+    ],
+    "nodes": {
+      "mira_quest_vesna_1__a": {
+        "id": "mira_quest_vesna_1__a",
+        "speakerName": "Mira",
+        "speakerPortraitId": "portrait_mira",
+        "text": "\"Vesna.\" She says it to the road. \"Job went wrong. There was a window. It was a one-person window.\" A long time passes. \"They keep them alive out here. For the stones. She'd be at the Spire.\"",
+        "choices": [
+          {
+            "id": "mira_quest_vesna_1__a_1",
+            "text": "\"Then we look. One try, and quietly.\"",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": null,
+              "companionEffect": {
+                "type": "loyalty_boost",
+                "companionId": "mira_thorn",
+                "magnitude": 5
+              }
+            }
+          },
+          {
+            "id": "mira_quest_vesna_1__a_2",
+            "text": "\"Not while we're in this state.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null,
+              "eventTrigger": {
+                "type": "quest_hold"
+              }
+            }
+          },
+          {
+            "id": "mira_quest_vesna_1__a_3",
+            "text": "\"You left her once. You can walk past once.\"",
+            "tone": "intimidating",
+            "outcome": {
+              "nextNodeId": "mira_quest_vesna_1__no",
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          }
+        ]
+      },
+      "mira_quest_vesna_1__no": {
+        "id": "mira_quest_vesna_1__no",
+        "speakerName": "Mira",
+        "speakerPortraitId": "portrait_mira",
+        "text": "She nods slowly, as if you had told her the time.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Mira",
+    "canSteal": false
+  },
+  {
+    "id": "mira_quest_vesna_2",
+    "title": "A One-Person Window",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "mira_thorn"
+    },
+    "rootNodeId": "mira_quest_vesna_2__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "mira_thorn"
+    ],
+    "nodes": {
+      "mira_quest_vesna_2__a": {
+        "id": "mira_quest_vesna_2__a",
+        "speakerName": "Narrator",
+        "text": "The window is still a one-person window. Mira goes in through it. What comes out, some while later, is a bone-thin woman with white hair and Mira's knife, and then Mira. \"You took your time,\" the woman says.",
+        "choices": [
+          {
+            "id": "mira_quest_vesna_2__a_1",
+            "text": "Give her food and the road west.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "mira_quest_vesna_2__west",
+              "resourceDelta": {
+                "food": -3
+              },
+              "reputationDelta": 3,
+              "moraleDelta": 6,
+              "eventTrigger": {
+                "type": "item_gain",
+                "payload": "smoke_bomb"
+              }
+            }
+          },
+          {
+            "id": "mira_quest_vesna_2__a_2",
+            "text": "Ask her what she saw of the castle.",
+            "tone": "curious",
+            "outcome": {
+              "nextNodeId": "mira_quest_vesna_2__castle",
+              "xpGained": 15,
+              "flagsSet": [
+                "mira_vesna_castle"
+              ],
+              "moraleDelta": 2
+            }
+          },
+          {
+            "id": "mira_quest_vesna_2__a_3",
+            "text": "Open the other cells, too.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "mira_quest_vesna_2__cells",
+              "reputationDelta": 7,
+              "resourceDelta": {
+                "food": -4,
+                "health": -15,
+                "daysSpent": 1
+              }
+            }
+          }
+        ]
+      },
+      "mira_quest_vesna_2__west": {
+        "id": "mira_quest_vesna_2__west",
+        "speakerName": "Mira",
+        "speakerPortraitId": "portrait_mira",
+        "text": "They do not embrace. Vesna looks at the food, then you. \"Here. I was saving it for the warden.\" It is a smoke pot, and she has packed it very hard.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "mira_quest_vesna_2__castle": {
+        "id": "mira_quest_vesna_2__castle",
+        "speakerName": "Narrator",
+        "text": "\"I cut stone for it. Inner court, under the steps, there's a course with no mortar. We ran out.\" She smiles for the first time. \"They said it was fine.\"",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "mira_quest_vesna_2__cells": {
+        "id": "mira_quest_vesna_2__cells",
+        "speakerName": "Narrator",
+        "text": "There are eleven of them, and there is an alarm, and then a running fight down a stair in the dark. By dawn you are cut about and hungry, and eleven people are walking west.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Mira",
+    "canSteal": false
+  },
+  {
+    "id": "mira_quest_vesna_lost",
+    "title": "An Empty Cell",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "mira_thorn"
+    },
+    "rootNodeId": "mira_quest_vesna_lost__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "mira_thorn"
+    ],
+    "nodes": {
+      "mira_quest_vesna_lost__a": {
+        "id": "mira_quest_vesna_lost__a",
+        "speakerName": "Mira",
+        "speakerPortraitId": "portrait_mira",
+        "text": "\"Yesterday,\" says Mira. She puts her palm over the scratched ring. \"We were a day out. Yesterday.\"",
+        "choices": [
+          {
+            "id": "mira_quest_vesna_lost__a_1",
+            "text": "Say nothing.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null
+            }
+          }
+        ]
+      }
+    },
+    "displayName": "Mira",
+    "canSteal": false
+  },
+  {
+    "id": "scar_quest_surgeon_1",
+    "title": "Chesubel's House",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "scarface"
+    },
+    "rootNodeId": "scar_quest_surgeon_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "scarface"
+    ],
+    "nodes": {
+      "scar_quest_surgeon_1__a": {
+        "id": "scar_quest_surgeon_1__a",
+        "speakerName": "Narrator",
+        "text": "Chesubel is eighty and has not left his porch since the bells stopped. He squints at Scarface. \"I remember that one. They held a knife on me. My hands shook.\" He holds them out. They are perfectly steady. \"Sit. I'll do it properly. Fifteen, and a day.\"",
+        "choices": [
+          {
+            "id": "scar_quest_surgeon_1__a_1",
+            "text": "Pay him. Let him do it right.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "scar_quest_surgeon_1__stitch",
+              "resourceDelta": {
+                "gold": -15,
+                "daysSpent": 1,
+                "health": 20
+              },
+              "reputationDelta": 2,
+              "companionEffect": {
+                "type": "loyalty_boost",
+                "companionId": "scarface",
+                "magnitude": 8
+              }
+            }
+          },
+          {
+            "id": "scar_quest_surgeon_1__a_2",
+            "text": "Let Scarface clear out the medicine chest.",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "scar_quest_surgeon_1__rob",
+              "reputationDelta": -5,
+              "eventTrigger": {
+                "type": "item_gain",
+                "payload": "greater_healing_potion"
+              }
+            }
+          },
+          {
+            "id": "scar_quest_surgeon_1__a_3",
+            "text": "Take the strongbox. Leave the old man his medicines.",
+            "tone": "cunning",
+            "outcome": {
+              "nextNodeId": "scar_quest_surgeon_1__box",
+              "resourceDelta": {
+                "gold": 26
+              },
+              "reputationDelta": -3
+            }
+          },
+          {
+            "id": "scar_quest_surgeon_1__a_4",
+            "text": "\"Leave him be.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "scar_quest_surgeon_1__no",
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          }
+        ]
+      },
+      "scar_quest_surgeon_1__stitch": {
+        "id": "scar_quest_surgeon_1__stitch",
+        "speakerName": "Scarface",
+        "speakerPortraitId": "portrait_scarface",
+        "text": "It takes until lamplight. He does you, too, while he is at it. Scarface looks for a long time into the bottom of a pan. \"Huh,\" he says. He walks differently after that.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "scar_quest_surgeon_1__rob": {
+        "id": "scar_quest_surgeon_1__rob",
+        "speakerName": "Scarface",
+        "speakerPortraitId": "portrait_scarface",
+        "text": "The old man does not get up. \"It was the knife,\" he says. \"You'd have shook, too.\" Scarface stops in the doorway, and then goes on out of it.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "scar_quest_surgeon_1__box": {
+        "id": "scar_quest_surgeon_1__box",
+        "speakerName": "Scarface",
+        "speakerPortraitId": "portrait_scarface",
+        "text": "\"Fair fee,\" says Scarface, hefting it. \"For the waiting.\"",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "scar_quest_surgeon_1__no": {
+        "id": "scar_quest_surgeon_1__no",
+        "speakerName": "Scarface",
+        "speakerPortraitId": "portrait_scarface",
+        "text": "He spits. \"You're the boss.\"",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Scarface",
+    "canSteal": false
+  },
+  {
+    "id": "scar_quest_bounty_1",
+    "title": "The Second Man",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "scarface"
+    },
+    "rootNodeId": "scar_quest_bounty_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "scarface"
+    ],
+    "nodes": {
+      "scar_quest_bounty_1__a": {
+        "id": "scar_quest_bounty_1__a",
+        "speakerName": "Scarface",
+        "speakerPortraitId": "portrait_scarface",
+        "text": "\"Fellow behind us. Been there since the ruin. Walks on the outside of his feet. That's Corl.\" He tests an edge. \"He's better than me. He isn't better than me and you, so he'll wait till it's only you.\"",
+        "choices": [
+          {
+            "id": "scar_quest_bounty_1__a_1",
+            "text": "\"Then let him think it is.\"",
+            "tone": "cunning",
+            "outcome": {
+              "nextNodeId": null,
+              "flagsSet": [
+                "scar_bait"
+              ],
+              "xpGained": 6
+            }
+          },
+          {
+            "id": "scar_quest_bounty_1__a_2",
+            "text": "Leave a purse in the road and hope.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "scar_quest_bounty_1__pay",
+              "resourceDelta": {
+                "gold": -30
+              },
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          },
+          {
+            "id": "scar_quest_bounty_1__a_3",
+            "text": "\"Let him follow a while.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null,
+              "eventTrigger": {
+                "type": "quest_hold"
+              }
+            }
+          }
+        ]
+      },
+      "scar_quest_bounty_1__pay": {
+        "id": "scar_quest_bounty_1__pay",
+        "speakerName": "Scarface",
+        "speakerPortraitId": "portrait_scarface",
+        "text": "The purse is gone by morning and so is Corl. \"Paid him what they'd have paid him,\" says Scarface. \"He'll be back when it's spent.\" He does not look at you while he says it.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Scarface",
+    "canSteal": false
+  },
+  {
+    "id": "scar_quest_bounty_2",
+    "title": "What Corl Had",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "scarface"
+    },
+    "rootNodeId": "scar_quest_bounty_2__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "scarface"
+    ],
+    "nodes": {
+      "scar_quest_bounty_2__a": {
+        "id": "scar_quest_bounty_2__a",
+        "speakerName": "Scarface",
+        "speakerPortraitId": "portrait_scarface",
+        "text": "Corl sits against a rock with a hand pressed to his side. He is not dying. He would like you to know that he could be. Scarface goes through his coat with real professional respect.",
+        "choices": [
+          {
+            "id": "scar_quest_bounty_2__a_1",
+            "text": "Take the purse and the kit.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "scar_quest_bounty_2__purse",
+              "resourceDelta": {
+                "gold": 34
+              },
+              "eventTrigger": {
+                "type": "item_gain",
+                "payload": "smoke_bomb"
+              }
+            }
+          },
+          {
+            "id": "scar_quest_bounty_2__a_2",
+            "text": "Send him back to tell them you are dead.",
+            "tone": "cunning",
+            "outcome": {
+              "nextNodeId": "scar_quest_bounty_2__dead",
+              "xpGained": 12,
+              "flagsSet": [
+                "scar_believed_dead"
+              ]
+            }
+          },
+          {
+            "id": "scar_quest_bounty_2__a_3",
+            "text": "Let Scarface finish it.",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "scar_quest_bounty_2__kill",
+              "reputationDelta": -6,
+              "resourceDelta": {
+                "gold": 34
+              },
+              "companionEffect": {
+                "type": "loyalty_boost",
+                "companionId": "scarface",
+                "magnitude": 5
+              }
+            }
+          }
+        ]
+      },
+      "scar_quest_bounty_2__purse": {
+        "id": "scar_quest_bounty_2__purse",
+        "speakerName": "Scarface",
+        "speakerPortraitId": "portrait_scarface",
+        "text": "\"He'll live,\" says Scarface. \"He'll be annoyed about it.\"",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "scar_quest_bounty_2__dead": {
+        "id": "scar_quest_bounty_2__dead",
+        "speakerName": "Scarface",
+        "speakerPortraitId": "portrait_scarface",
+        "text": "Corl thinks about it. \"How did I do it?\" he asks. You discuss the details. He leaves looking almost cheerful, and you have just stopped existing.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "scar_quest_bounty_2__kill": {
+        "id": "scar_quest_bounty_2__kill",
+        "speakerName": "Scarface",
+        "speakerPortraitId": "portrait_scarface",
+        "text": "It is quick. Scarface closes the man's eyes, which you did not expect. Word of it gets ahead of you on the road, and it grows.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Scarface",
+    "canSteal": false
+  },
+  {
+    "id": "scar_quest_bounty_lost",
+    "title": "Better Than Both",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "scarface"
+    },
+    "rootNodeId": "scar_quest_bounty_lost__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "scarface"
+    ],
+    "nodes": {
+      "scar_quest_bounty_lost__a": {
+        "id": "scar_quest_bounty_lost__a",
+        "speakerName": "Scarface",
+        "speakerPortraitId": "portrait_scarface",
+        "text": "\"Told you he was good,\" says Scarface, through a split lip. \"Cut your purse strings instead of your throat. That's manners, from him.\"",
+        "choices": [
+          {
+            "id": "scar_quest_bounty_lost__a_1",
+            "text": "Get up.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null
+            }
+          }
+        ]
+      }
+    },
+    "displayName": "Scarface",
+    "canSteal": false
+  },
+  {
+    "id": "velma_quest_page_1",
+    "title": "The Torn Leaf",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "velma"
+    },
+    "rootNodeId": "velma_quest_page_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "velma"
+    ],
+    "nodes": {
+      "velma_quest_page_1__a": {
+        "id": "velma_quest_page_1__a",
+        "speakerName": "Velma",
+        "speakerPortraitId": "portrait_velma",
+        "text": "It is folded small, in a dead scholar's fist. Velma reads it once and sits down. \"It is the thing he did not stay to learn. How one is let go of.\" She holds it a long way from her eyes. \"It must be learned whole, and it is not pleasant. Or it could be got rid of.\"",
+        "choices": [
+          {
+            "id": "velma_quest_page_1__a_1",
+            "text": "Learn it with her, through the night and the next day.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "velma_quest_page_1__learn",
+              "resourceDelta": {
+                "daysSpent": 1
+              },
+              "moraleDelta": -4,
+              "xpGained": 12,
+              "flagsSet": [
+                "velma_page_learned"
+              ]
+            }
+          },
+          {
+            "id": "velma_quest_page_1__a_2",
+            "text": "Burn it. Nobody should have this.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "velma_quest_page_1__burn",
+              "moraleDelta": 7,
+              "reputationDelta": 3,
+              "companionEffect": {
+                "type": "loyalty_boost",
+                "companionId": "velma",
+                "magnitude": 4
+              }
+            }
+          },
+          {
+            "id": "velma_quest_page_1__a_3",
+            "text": "There are people who would pay for this.",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "velma_quest_page_1__sell",
+              "resourceDelta": {
+                "gold": 40
+              },
+              "reputationDelta": -5,
+              "companionEffect": {
+                "type": "loyalty_loss",
+                "companionId": "velma",
+                "magnitude": 14
+              }
+            }
+          }
+        ]
+      },
+      "velma_quest_page_1__learn": {
+        "id": "velma_quest_page_1__learn",
+        "speakerName": "Velma",
+        "speakerPortraitId": "portrait_velma",
+        "text": "It is one sentence long. It takes thirty hours to say it properly. When you have it, Velma takes the page back and eats it.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "velma_quest_page_1__burn": {
+        "id": "velma_quest_page_1__burn",
+        "speakerName": "Velma",
+        "speakerPortraitId": "portrait_velma",
+        "text": "She does not stop you. \"He never would have,\" she says. \"That is the difference, I suppose. I had wondered what it was.\"",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "velma_quest_page_1__sell": {
+        "id": "velma_quest_page_1__sell",
+        "speakerName": "Velma",
+        "speakerPortraitId": "portrait_velma",
+        "text": "\"I see,\" says Velma. And she does, which is what she is for.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Velma",
+    "canSteal": false
+  },
+  {
+    "id": "velma_quest_student_1",
+    "title": "Tobin",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "velma"
+    },
+    "rootNodeId": "velma_quest_student_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "velma"
+    ],
+    "nodes": {
+      "velma_quest_student_1__a": {
+        "id": "velma_quest_student_1__a",
+        "speakerName": "Velma",
+        "speakerPortraitId": "portrait_velma",
+        "text": "A stooped man in Roachak's livery is counting sacks. He sees her and drops his tally. \"Teacher,\" he says, and begins to cry. \"I only do the sums.\" Velma looks at you. \"It is a great deal of grain,\" she says, \"to have done only the sums of.\"",
+        "choices": [
+          {
+            "id": "velma_quest_student_1__a_1",
+            "text": "\"Come away, then. Now, and tonight.\"",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "velma_quest_student_1__mercy",
+              "reputationDelta": 2,
+              "flagsSet": [
+                "velma_tobin_trusted"
+              ]
+            }
+          },
+          {
+            "id": "velma_quest_student_1__a_2",
+            "text": "\"Stay, and lose us a cartload every week.\"",
+            "tone": "cunning",
+            "outcome": {
+              "nextNodeId": "velma_quest_student_1__spy",
+              "xpGained": 8,
+              "flagsSet": [
+                "velma_tobin_spy"
+              ]
+            }
+          },
+          {
+            "id": "velma_quest_student_1__a_3",
+            "text": "Take what you can carry and leave him to explain it.",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "velma_quest_student_1__rob",
+              "resourceDelta": {
+                "food": 10
+              },
+              "reputationDelta": -4,
+              "flagsSet": [
+                "velma_tobin_robbed"
+              ],
+              "companionEffect": {
+                "type": "loyalty_loss",
+                "companionId": "velma",
+                "magnitude": 8
+              }
+            }
+          }
+        ]
+      },
+      "velma_quest_student_1__mercy": {
+        "id": "velma_quest_student_1__mercy",
+        "speakerName": "Velma",
+        "speakerPortraitId": "portrait_velma",
+        "text": "\"I have to fetch something,\" he says. \"Wait for me by the vines.\" Velma watches him go. \"He was always late,\" she says. She is not sure of him at all.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "velma_quest_student_1__spy": {
+        "id": "velma_quest_student_1__spy",
+        "speakerName": "Velma",
+        "speakerPortraitId": "portrait_velma",
+        "text": "He wipes his face. He is a coward, and he is very good at sums. \"Dirid's Vines,\" he whispers. \"I'll lose it by Dirid's Vines.\"",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "velma_quest_student_1__rob": {
+        "id": "velma_quest_student_1__rob",
+        "speakerName": "Velma",
+        "speakerPortraitId": "portrait_velma",
+        "text": "He does not call out. Behind you, as you go, you hear somebody else do it for him.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Velma",
+    "canSteal": false
+  },
+  {
+    "id": "velma_quest_student_2",
+    "title": "By Dirid's Vines",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "velma"
+    },
+    "rootNodeId": "velma_quest_student_2__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "velma"
+    ],
+    "nodes": {
+      "velma_quest_student_2__a": {
+        "id": "velma_quest_student_2__a",
+        "speakerName": "Narrator",
+        "text": "There is a cart standing among the vines, and nobody with it.",
+        "choices": [
+          {
+            "id": "velma_quest_student_2__a_1",
+            "text": "Wait by it for Tobin.",
+            "tone": "heroic",
+            "conditions": {
+              "requiredFlag": "velma_tobin_trusted"
+            },
+            "outcome": {
+              "nextNodeId": "velma_quest_student_2__trust"
+            }
+          },
+          {
+            "id": "velma_quest_student_2__a_2",
+            "text": "Load up.",
+            "tone": "pragmatic",
+            "conditions": {
+              "requiredFlag": "velma_tobin_spy"
+            },
+            "outcome": {
+              "nextNodeId": "velma_quest_student_2__spy",
+              "resourceDelta": {
+                "food": 9
+              },
+              "moraleDelta": 3
+            }
+          },
+          {
+            "id": "velma_quest_student_2__a_3",
+            "text": "It has been left here for you. Look who is behind it.",
+            "tone": "intimidating",
+            "conditions": {
+              "requiredFlag": "velma_tobin_robbed"
+            },
+            "outcome": {
+              "nextNodeId": "velma_quest_student_2__ambush",
+              "eventTrigger": {
+                "type": "combat",
+                "payload": "thralls"
+              }
+            }
+          }
+        ]
+      },
+      "velma_quest_student_2__trust": {
+        "id": "velma_quest_student_2__trust",
+        "speakerName": "Velma",
+        "speakerPortraitId": "portrait_velma",
+        "text": "He is late. He comes at dusk with eleven children from the forge, holding on to a rope, and all the bread there was. \"I had to fetch something,\" he says. Velma takes a while to answer him.",
+        "choices": [
+          {
+            "id": "velma_quest_student_2__trust_1",
+            "text": "Take half the bread and see them onto the road west.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": null,
+              "resourceDelta": {
+                "food": 5,
+                "daysSpent": 1
+              },
+              "reputationDelta": 5,
+              "moraleDelta": 8,
+              "companionEffect": {
+                "type": "loyalty_boost",
+                "companionId": "velma",
+                "magnitude": 10
+              }
+            }
+          },
+          {
+            "id": "velma_quest_student_2__trust_2",
+            "text": "Wish him luck. You cannot spare the day.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null,
+              "resourceDelta": {
+                "food": 3
+              },
+              "reputationDelta": 1,
+              "moraleDelta": 2
+            }
+          }
+        ]
+      },
+      "velma_quest_student_2__spy": {
+        "id": "velma_quest_student_2__spy",
+        "speakerName": "Velma",
+        "speakerPortraitId": "portrait_velma",
+        "text": "Grain, oil, a wheel of cheese, and a tally sheet showing that none of it ever existed. \"Full marks,\" says Velma, very quietly.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "velma_quest_student_2__ambush": {
+        "id": "velma_quest_student_2__ambush",
+        "speakerName": "Narrator",
+        "text": "Thralls, and an overseer's whistle. Tobin, it seems, was asked to explain it.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Velma",
+    "canSteal": false
+  },
+  {
+    "id": "ivan_quest_slate_1",
+    "title": "Where He Left Them",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "ivan"
+    },
+    "rootNodeId": "ivan_quest_slate_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "ivan"
+    ],
+    "nodes": {
+      "ivan_quest_slate_1__a": {
+        "id": "ivan_quest_slate_1__a",
+        "speakerName": "Ivan",
+        "speakerPortraitId": "portrait_ivan",
+        "text": "Two men, not far apart, both run through from the front. Ivan straightens one of them out with a boot and then, after thought, with his hands. \"This one had a wife. Talked about her. Wouldn't stop.\" There is a ring, and a belt with coin in it.",
+        "choices": [
+          {
+            "id": "ivan_quest_slate_1__a_1",
+            "text": "Wrap up the ring and the belt. Take them to her.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": null,
+              "flagsSet": [
+                "ivan_effects_kept"
+              ],
+              "reputationDelta": 1
+            }
+          },
+          {
+            "id": "ivan_quest_slate_1__a_2",
+            "text": "The belt is no use to him. Take the coin.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null,
+              "resourceDelta": {
+                "gold": 28
+              },
+              "flagsSet": [
+                "ivan_effects_taken"
+              ],
+              "reputationDelta": -2
+            }
+          }
+        ]
+      }
+    },
+    "displayName": "Ivan",
+    "canSteal": false
+  },
+  {
+    "id": "ivan_quest_slate_2",
+    "title": "A Door in Nabis",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "ivan"
+    },
+    "rootNodeId": "ivan_quest_slate_2__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "ivan"
+    ],
+    "nodes": {
+      "ivan_quest_slate_2__a": {
+        "id": "ivan_quest_slate_2__a",
+        "speakerName": "Narrator",
+        "text": "The woman who opens the door looks at Ivan, and at the mail he is wearing, and knows before he has opened his mouth. He had a sentence ready. He cannot find it.",
+        "choices": [
+          {
+            "id": "ivan_quest_slate_2__a_1",
+            "text": "Give her the ring and the belt.",
+            "tone": "heroic",
+            "conditions": {
+              "requiredFlag": "ivan_effects_kept"
+            },
+            "outcome": {
+              "nextNodeId": "ivan_quest_slate_2__kept",
+              "reputationDelta": 4,
+              "moraleDelta": 5,
+              "resourceDelta": {
+                "gold": 15
+              }
+            }
+          },
+          {
+            "id": "ivan_quest_slate_2__a_2",
+            "text": "Tell her it was quick.",
+            "tone": "pragmatic",
+            "conditions": {
+              "requiredFlag": "ivan_effects_taken"
+            },
+            "outcome": {
+              "nextNodeId": "ivan_quest_slate_2__told",
+              "moraleDelta": -3
+            }
+          },
+          {
+            "id": "ivan_quest_slate_2__a_3",
+            "text": "Give her what was in the belt, and say you found it there.",
+            "tone": "heroic",
+            "conditions": {
+              "requiredFlag": "ivan_effects_taken",
+              "minGold": 28
+            },
+            "outcome": {
+              "nextNodeId": "ivan_quest_slate_2__back",
+              "resourceDelta": {
+                "gold": -28
+              },
+              "reputationDelta": 3,
+              "moraleDelta": 3
+            }
+          }
+        ]
+      },
+      "ivan_quest_slate_2__kept": {
+        "id": "ivan_quest_slate_2__kept",
+        "speakerName": "Ivan",
+        "speakerPortraitId": "portrait_ivan",
+        "text": "She will not let you go without eating, and she will not let you pay, and at the gate she presses half the coin into your hand. \"He was a fool,\" she says. \"You are all fools. Finish it.\" Ivan says yes, ma'am.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "ivan_quest_slate_2__told": {
+        "id": "ivan_quest_slate_2__told",
+        "speakerName": "Ivan",
+        "speakerPortraitId": "portrait_ivan",
+        "text": "\"It wasn't,\" says Ivan, when the door has shut. He does not say anything else. You can feel the belt-coin in your pocket with every step.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "ivan_quest_slate_2__back": {
+        "id": "ivan_quest_slate_2__back",
+        "speakerName": "Ivan",
+        "speakerPortraitId": "portrait_ivan",
+        "text": "She counts it. It is all there, and she can tell that it was not always. \"Thank you,\" she says, to Ivan.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Ivan",
+    "canSteal": false
+  },
+  {
+    "id": "ivan_quest_offer_1",
+    "title": "A Better Offer",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "ivan"
+    },
+    "rootNodeId": "ivan_quest_offer_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "ivan"
+    ],
+    "nodes": {
+      "ivan_quest_offer_1__a": {
+        "id": "ivan_quest_offer_1__a",
+        "speakerName": "Narrator",
+        "text": "The man has a clean collar, which out here is as good as a flag. \"Eighty,\" he says, to Ivan, as though you were furniture. \"To go home. He does not even want you to fight.\" Ivan looks at you. \"I said I'd hear it with you stood there,\" he says. \"That's all I said.\"",
+        "choices": [
+          {
+            "id": "ivan_quest_offer_1__a_1",
+            "text": "Count out thirty gold. \"That's what I have.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "ivan_quest_offer_1__stay",
+              "resourceDelta": {
+                "gold": -30
+              },
+              "flagsSet": [
+                "ivan_stays"
+              ]
+            }
+          },
+          {
+            "id": "ivan_quest_offer_1__a_2",
+            "text": "\"You wrote my name on the slate. Is it crossed out?\"",
+            "tone": "heroic",
+            "conditions": {
+              "requiredCompanionId": "ivan",
+              "minCompanionLoyalty": 80
+            },
+            "outcome": {
+              "nextNodeId": "ivan_quest_offer_1__slate",
+              "flagsSet": [
+                "ivan_stays"
+              ],
+              "moraleDelta": 5
+            }
+          },
+          {
+            "id": "ivan_quest_offer_1__a_3",
+            "text": "Take the collared man's eighty, and the collared man's horse.",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "ivan_quest_offer_1__horse",
+              "resourceDelta": {
+                "gold": 40
+              },
+              "reputationDelta": -5,
+              "flagsSet": [
+                "ivan_stays"
+              ]
+            }
+          },
+          {
+            "id": "ivan_quest_offer_1__a_4",
+            "text": "\"Take it. You've earned it.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "ivan_quest_offer_1__go",
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          }
+        ]
+      },
+      "ivan_quest_offer_1__stay": {
+        "id": "ivan_quest_offer_1__stay",
+        "speakerName": "Ivan",
+        "speakerPortraitId": "portrait_ivan",
+        "text": "Ivan counts it, the way he does. \"He's offering eighty,\" the man says. \"Heard you,\" says Ivan. \"This is thirty from somebody who's going to be there.\"",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "ivan_quest_offer_1__slate": {
+        "id": "ivan_quest_offer_1__slate",
+        "speakerName": "Ivan",
+        "speakerPortraitId": "portrait_ivan",
+        "text": "He gets it out and looks, though he knows. \"No,\" he says. The man with the collar starts to say a number. Ivan shows him the slate, and then the edge of the slate.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "ivan_quest_offer_1__horse": {
+        "id": "ivan_quest_offer_1__horse",
+        "speakerName": "Ivan",
+        "speakerPortraitId": "portrait_ivan",
+        "text": "\"Robbing a paymaster,\" says Ivan, watching him run. \"That's bad for trade.\" He is holding the bridle. It will not go up into the mountains, so you sell it to a drover for what he has.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "ivan_quest_offer_1__go": {
+        "id": "ivan_quest_offer_1__go",
+        "speakerName": "Ivan",
+        "speakerPortraitId": "portrait_ivan",
+        "text": "He holds your eye for a while, in case that was a joke.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Ivan",
+    "canSteal": false
+  },
+  {
+    "id": "ick_quest_parliament_1",
+    "title": "Under Nabis",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "ick_the_rat"
+    },
+    "rootNodeId": "ick_quest_parliament_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "ick_the_rat"
+    ],
+    "nodes": {
+      "ick_quest_parliament_1__a": {
+        "id": "ick_quest_parliament_1__a",
+        "speakerName": "Narrator",
+        "text": "The cellar goes down further than a cellar should. At the bottom of it are more rats than you have ever wanted to see, in rows, and all of them are looking at you. Ick climbs to your shoulder, and sits up straight. There is a pause. It seems to be your turn.",
+        "choices": [
+          {
+            "id": "ick_quest_parliament_1__a_1",
+            "text": "Put down bread. All that you can spare.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "ick_quest_parliament_1__bread",
+              "resourceDelta": {
+                "food": -4
+              },
+              "flagsSet": [
+                "ick_parliament_friend"
+              ],
+              "xpGained": 8
+            }
+          },
+          {
+            "id": "ick_quest_parliament_1__a_2",
+            "text": "Bow.",
+            "tone": "humorous",
+            "outcome": {
+              "nextNodeId": "ick_quest_parliament_1__bow",
+              "moraleDelta": 3,
+              "eventTrigger": {
+                "type": "reveal_paths"
+              }
+            }
+          },
+          {
+            "id": "ick_quest_parliament_1__a_3",
+            "text": "Put down everything shiny you have on you.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "ick_quest_parliament_1__shiny",
+              "resourceDelta": {
+                "gold": -20
+              },
+              "eventTrigger": {
+                "type": "item_gain",
+                "payload": "stone_figure"
+              }
+            }
+          },
+          {
+            "id": "ick_quest_parliament_1__a_4",
+            "text": "Back up the stairs.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "ick_quest_parliament_1__no",
+              "eventTrigger": {
+                "type": "quest_fail"
+              }
+            }
+          }
+        ]
+      },
+      "ick_quest_parliament_1__bread": {
+        "id": "ick_quest_parliament_1__bread",
+        "speakerName": "Narrator",
+        "text": "It is divided, exactly, some four hundred ways. Then something moves through the rows like wind in barley, and goes out through the wall, east, very fast. Ick pats your ear. You have the impression that a great many doors have just been left on the latch.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "ick_quest_parliament_1__bow": {
+        "id": "ick_quest_parliament_1__bow",
+        "speakerName": "Narrator",
+        "text": "A rustle goes through the house. It is, you realise, applause. A very old rat is helped forward, and draws for you in the dust every way through the mountains that is wider than a cat.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "ick_quest_parliament_1__shiny": {
+        "id": "ick_quest_parliament_1__shiny",
+        "speakerName": "Narrator",
+        "text": "It is inspected, and admired, and a motion is evidently carried. A small stone figure is rolled out to you with ceremony. A child in Nabis lost it once. You feel luckier already.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "ick_quest_parliament_1__no": {
+        "id": "ick_quest_parliament_1__no",
+        "speakerName": "Narrator",
+        "text": "Behind you, in the dark, somebody very small coughs.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Ick",
+    "canSteal": false
+  },
+  {
+    "id": "ick_quest_cell_1",
+    "title": "The Cache",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "ick_the_rat"
+    },
+    "rootNodeId": "ick_quest_cell_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "ick_the_rat"
+    ],
+    "nodes": {
+      "ick_quest_cell_1__a": {
+        "id": "ick_quest_cell_1__a",
+        "speakerName": "Narrator",
+        "text": "It is a prisoner's cache, under a flat stone: a twist of bread long turned to dust, a holy flask, and a letter that has no address. \"Whoever comes after. I fed the rat and the rat fed me. I got out as far as here.\" Ick sits down on the letter.",
+        "choices": [
+          {
+            "id": "ick_quest_cell_1__a_1",
+            "text": "Take the flask. Read the letter aloud, for Ick.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "ick_quest_cell_1__read",
+              "moraleDelta": 6,
+              "eventTrigger": {
+                "type": "item_gain",
+                "payload": "holy_water"
+              }
+            }
+          },
+          {
+            "id": "ick_quest_cell_1__a_2",
+            "text": "Dig deeper.",
+            "tone": "curious",
+            "outcome": {
+              "nextNodeId": "ick_quest_cell_1__dig",
+              "resourceDelta": {
+                "daysSpent": 1,
+                "gold": 12
+              },
+              "eventTrigger": {
+                "type": "item_gain",
+                "payload": "greater_healing_potion"
+              }
+            }
+          },
+          {
+            "id": "ick_quest_cell_1__a_3",
+            "text": "Use the stone to mark the way she came out.",
+            "tone": "cunning",
+            "outcome": {
+              "nextNodeId": "ick_quest_cell_1__way",
+              "xpGained": 15,
+              "flagsSet": [
+                "ick_cell_way"
+              ]
+            }
+          }
+        ]
+      },
+      "ick_quest_cell_1__read": {
+        "id": "ick_quest_cell_1__read",
+        "speakerName": "Narrator",
+        "text": "It takes a while. You do not think that he understands the words. When it is finished, he folds it, badly, and puts it in your pack himself.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "ick_quest_cell_1__dig": {
+        "id": "ick_quest_cell_1__dig",
+        "speakerName": "Narrator",
+        "text": "It takes the whole of the day. She had saved more than she could carry, and then could not carry it. Ick takes nothing. He only watches you count.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "ick_quest_cell_1__way": {
+        "id": "ick_quest_cell_1__way",
+        "speakerName": "Narrator",
+        "text": "She scratched the walls at every turning on her way out. Read backwards, it is a way in: past the kitchens, behind the hall, and out under the altar steps.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Ick",
+    "canSteal": false
+  },
+  {
+    "id": "glub_quest_lesson_1",
+    "title": "The First Lesson",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "glubglub_the_goblin"
+    },
+    "rootNodeId": "glub_quest_lesson_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "glubglub_the_goblin"
+    ],
+    "nodes": {
+      "glub_quest_lesson_1__a": {
+        "id": "glub_quest_lesson_1__a",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "\"Lesson one,\" breathes Glubglub, stick ready. \"What is the MOST terrible?\" Below the ridge a supply train is making camp, with a careless sort of guard.",
+        "choices": [
+          {
+            "id": "glub_quest_lesson_1__a_1",
+            "text": "\"You take everything they have.\"",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "glub_quest_lesson_1__rob",
+              "resourceDelta": {
+                "food": 6,
+                "gold": 15
+              },
+              "reputationDelta": -4,
+              "flagsSet": [
+                "glub_taught_rob"
+              ]
+            }
+          },
+          {
+            "id": "glub_quest_lesson_1__a_2",
+            "text": "\"You make them run without touching them.\"",
+            "tone": "cunning",
+            "outcome": {
+              "nextNodeId": "glub_quest_lesson_1__fear",
+              "xpGained": 12,
+              "flagsSet": [
+                "glub_taught_fear"
+              ]
+            }
+          },
+          {
+            "id": "glub_quest_lesson_1__a_3",
+            "text": "\"You do somebody a kindness, and never explain.\"",
+            "tone": "humorous",
+            "outcome": {
+              "nextNodeId": "glub_quest_lesson_1__kind",
+              "reputationDelta": 4,
+              "moraleDelta": 4,
+              "flagsSet": [
+                "glub_taught_kind"
+              ]
+            }
+          }
+        ]
+      },
+      "glub_quest_lesson_1__rob": {
+        "id": "glub_quest_lesson_1__rob",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "He takes everything they have. He takes their boots. He takes a tent with a man in it, and has to be made to put that back.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "glub_quest_lesson_1__fear": {
+        "id": "glub_quest_lesson_1__fear",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "You show him about torches, and about spacing. He adds the laughing himself. Forty men leave the mountain at a run, and Glubglub is so happy that he has to lie down.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "glub_quest_lesson_1__kind": {
+        "id": "glub_quest_lesson_1__kind",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "He writes it down. He looks at what he has written. \"That,\" he says slowly, \"is HORRIBLE. They would never KNOW.\"",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Glubglub",
+    "canSteal": false
+  },
+  {
+    "id": "glub_quest_lesson_2",
+    "title": "Glubglub Did It",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "glubglub_the_goblin"
+    },
+    "rootNodeId": "glub_quest_lesson_2__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "glubglub_the_goblin"
+    ],
+    "nodes": {
+      "glub_quest_lesson_2__a": {
+        "id": "glub_quest_lesson_2__a",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "\"Glubglub did one! By HIMSELF!\" He is dancing from foot to foot. Something behind him is covered by a blanket.",
+        "choices": [
+          {
+            "id": "glub_quest_lesson_2__a_1",
+            "text": "Lift the blanket.",
+            "tone": "curious",
+            "conditions": {
+              "requiredFlag": "glub_taught_rob"
+            },
+            "outcome": {
+              "nextNodeId": "glub_quest_lesson_2__rob",
+              "resourceDelta": {
+                "gold": 20
+              },
+              "eventTrigger": {
+                "type": "item_gain",
+                "payload": "greater_healing_potion"
+              }
+            }
+          },
+          {
+            "id": "glub_quest_lesson_2__a_2",
+            "text": "Lift the blanket.",
+            "tone": "curious",
+            "conditions": {
+              "requiredFlag": "glub_taught_fear"
+            },
+            "outcome": {
+              "nextNodeId": "glub_quest_lesson_2__fear",
+              "flagsSet": [
+                "glub_altar_guard"
+              ],
+              "xpGained": 15
+            }
+          },
+          {
+            "id": "glub_quest_lesson_2__a_3",
+            "text": "Lift the blanket.",
+            "tone": "curious",
+            "conditions": {
+              "requiredFlag": "glub_taught_kind"
+            },
+            "outcome": {
+              "nextNodeId": "glub_quest_lesson_2__kind",
+              "resourceDelta": {
+                "food": 5
+              },
+              "eventTrigger": {
+                "type": "item_gain",
+                "payload": "battle_draught"
+              }
+            }
+          }
+        ]
+      },
+      "glub_quest_lesson_2__rob": {
+        "id": "glub_quest_lesson_2__rob",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "It is the paymaster's chest, and the paymaster's medicine, and the paymaster's hat. He is wearing the paymaster's other hat.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "glub_quest_lesson_2__fear": {
+        "id": "glub_quest_lesson_2__fear",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "It is a drum, with a face on it. \"Every night,\" he says, \"Glubglub plays it beside the castle. Every night there are less guards.\" He beams. \"They have started leaving NOTES.\"",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "glub_quest_lesson_2__kind": {
+        "id": "glub_quest_lesson_2__kind",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "It is dinner. He has made you dinner. He has scrubbed the pot. He watches you eat it, vibrating, and whispers: \"And you will never know WHY.\"",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Glubglub",
+    "canSteal": false
+  },
+  {
+    "id": "glub_quest_stone_1",
+    "title": "The Wrong Stone",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "glubglub_the_goblin"
+    },
+    "rootNodeId": "glub_quest_stone_1__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "glubglub_the_goblin"
+    ],
+    "nodes": {
+      "glub_quest_stone_1__a": {
+        "id": "glub_quest_stone_1__a",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "It is the size of a loaf and it hums. \"If THIS one goes in,\" says Glubglub, hugging it, \"everything comes OUT.\" It is heavy, and it is unpleasant to be near. There is something about it that likes you.",
+        "choices": [
+          {
+            "id": "glub_quest_stone_1__a_1",
+            "text": "Carry it yourself, all the way there.",
+            "tone": "heroic",
+            "outcome": {
+              "nextNodeId": "glub_quest_stone_1__carry",
+              "resourceDelta": {
+                "health": -12
+              },
+              "moraleDelta": -4,
+              "flagsSet": [
+                "glub_stone_carried"
+              ]
+            }
+          },
+          {
+            "id": "glub_quest_stone_1__a_2",
+            "text": "Break it up and sell the pieces to the peddlers.",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": "glub_quest_stone_1__sell",
+              "resourceDelta": {
+                "gold": 35
+              },
+              "companionEffect": {
+                "type": "loyalty_loss",
+                "companionId": "glubglub_the_goblin",
+                "magnitude": 8
+              }
+            }
+          },
+          {
+            "id": "glub_quest_stone_1__a_3",
+            "text": "Make Glubglub carry it.",
+            "tone": "villainous",
+            "outcome": {
+              "nextNodeId": "glub_quest_stone_1__glub",
+              "flagsSet": [
+                "glub_stone_carried"
+              ],
+              "companionEffect": {
+                "type": "loyalty_loss",
+                "companionId": "glubglub_the_goblin",
+                "magnitude": 12
+              }
+            }
+          }
+        ]
+      },
+      "glub_quest_stone_1__carry": {
+        "id": "glub_quest_stone_1__carry",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "You can feel it through the pack. At night it hums your name. Glubglub pats it and tells it, kindly, that it is going to be wrong somewhere very soon.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "glub_quest_stone_1__sell": {
+        "id": "glub_quest_stone_1__sell",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "\"But it was so WRONG,\" says Glubglub, watching the last piece go.",
+        "choices": [],
+        "autoAdvance": true
+      },
+      "glub_quest_stone_1__glub": {
+        "id": "glub_quest_stone_1__glub",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "He carries it. By evening he is grey. By morning he has stopped telling you about it.",
+        "choices": [],
+        "autoAdvance": true
+      }
+    },
+    "displayName": "Glubglub",
+    "canSteal": false
+  },
+  {
+    "id": "glub_quest_stone_lost",
+    "title": "No Stone",
+    "triggerType": "player_initiated",
+    "triggerConditions": {
+      "requiredCompanionId": "glubglub_the_goblin"
+    },
+    "rootNodeId": "glub_quest_stone_lost__a",
+    "repeatable": false,
+    "tags": [
+      "companion_quest",
+      "glubglub_the_goblin"
+    ],
+    "nodes": {
+      "glub_quest_stone_lost__a": {
+        "id": "glub_quest_stone_lost__a",
+        "speakerName": "Glubglub",
+        "speakerPortraitId": "portrait_glubglub",
+        "text": "\"It was HERE,\" says Glubglub, and turns over a pebble, in case.",
+        "choices": [
+          {
+            "id": "glub_quest_stone_lost__a_1",
+            "text": "\"We'll manage.\"",
+            "tone": "pragmatic",
+            "outcome": {
+              "nextNodeId": null
+            }
+          }
+        ]
+      }
+    },
+    "displayName": "Glubglub",
     "canSteal": false
   }
 ]
