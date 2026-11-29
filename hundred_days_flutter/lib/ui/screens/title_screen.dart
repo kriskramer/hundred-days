@@ -54,18 +54,19 @@ class _TitleScreenState extends State<TitleScreen> {
                     constraints: const BoxConstraints(maxWidth: 340),
                     child: Column(
                       children: [
-                        Text(
-                          '100 DAYS\nTO SAVE\nTHE WORLD',
-                          textAlign: TextAlign.center,
-                          style: AppText.display(
-                            34,
-                            color: AppColors.bloodLight,
-                            bold: true,
-                            spacing: 3,
-                            height: 1.3,
+                        // The emblem carries the title ("100 Days to Save the World").
+                        Semantics(
+                          label: '100 Days to Save the World',
+                          image: true,
+                          child: Image.asset(
+                            'assets/branding/splash_emblem.png',
+                            key: const ValueKey('title-emblem'),
+                            width: 220,
+                            height: 220,
+                            excludeFromSemantics: true,
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
                         Text(
                           'A Fantasy Journey',
                           style: AppText.body(16, color: AppColors.line, italic: true),

@@ -24,6 +24,7 @@ flutter:
     - assets/data/
     - assets/images/backgrounds/
     - assets/images/enemies/
+    - assets/branding/splash_emblem.png
   fonts:
     - family: Cinzel
       fonts:
