@@ -1,0 +1,131 @@
+{
+  "_comment": "Weighted drops for branch routes and caves (PLAN_BRANCH_ROUTES section 5). Tier by road position: early < 40, middle 40-92, late 93+. No unique items.",
+  "tiers": {
+    "early": [
+      {
+        "itemId": "dried_rations",
+        "weight": 3
+      },
+      {
+        "itemId": "hunters_jerky",
+        "weight": 3
+      },
+      {
+        "itemId": "healing_potion",
+        "weight": 3
+      },
+      {
+        "itemId": "spirit_tonic",
+        "weight": 2
+      },
+      {
+        "itemId": "flash_powder",
+        "weight": 2
+      },
+      {
+        "itemId": "leather_armor",
+        "weight": 1
+      },
+      {
+        "itemId": "travelers_blade",
+        "weight": 1
+      },
+      {
+        "itemId": "warm_cloak",
+        "weight": 1
+      },
+      {
+        "itemId": "foragers_satchel",
+        "weight": 1
+      },
+      {
+        "itemId": "stone_of_comfort",
+        "weight": 1
+      }
+    ],
+    "middle": [
+      {
+        "itemId": "healing_potion",
+        "weight": 3
+      },
+      {
+        "itemId": "hearty_meal",
+        "weight": 2
+      },
+      {
+        "itemId": "battle_draught",
+        "weight": 2
+      },
+      {
+        "itemId": "smoke_bomb",
+        "weight": 2
+      },
+      {
+        "itemId": "holy_water",
+        "weight": 2
+      },
+      {
+        "itemId": "greater_healing_potion",
+        "weight": 1
+      },
+      {
+        "itemId": "chainmail",
+        "weight": 1
+      },
+      {
+        "itemId": "hunters_bow",
+        "weight": 1
+      },
+      {
+        "itemId": "scout_kit",
+        "weight": 1
+      },
+      {
+        "itemId": "lucky_coin",
+        "weight": 1
+      },
+      {
+        "itemId": "merchants_ring",
+        "weight": 1
+      }
+    ],
+    "late": [
+      {
+        "itemId": "greater_healing_potion",
+        "weight": 3
+      },
+      {
+        "itemId": "battle_draught",
+        "weight": 2
+      },
+      {
+        "itemId": "holy_water",
+        "weight": 2
+      },
+      {
+        "itemId": "smoke_bomb",
+        "weight": 2
+      },
+      {
+        "itemId": "silver_blade",
+        "weight": 1
+      },
+      {
+        "itemId": "amulet_of_resolve",
+        "weight": 1
+      },
+      {
+        "itemId": "chainmail",
+        "weight": 1
+      },
+      {
+        "itemId": "travelers_pack",
+        "weight": 1
+      },
+      {
+        "itemId": "scout_kit",
+        "weight": 1
+      }
+    ]
+  }
+}

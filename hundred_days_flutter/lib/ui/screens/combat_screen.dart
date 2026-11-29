@@ -5,6 +5,7 @@ import '../../data/game_data.dart';
 import '../../engine/combat_engine.dart';
 import '../../engine/models.dart';
 import '../../state/game_controller.dart';
+import '../enemy_art.dart';
 import '../scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -94,6 +95,18 @@ class _CombatScreenState extends State<CombatScreen> {
   @override
   Widget build(BuildContext context) {
     final target = _target;
+    // One kind of enemy: its art runs as a banner across the top. A mix of
+    // kinds: each enemy card carries its own portrait instead.
+    final kinds = {for (final x in e.enemies) x.def.id};
+    final banner = kinds.length == 1 ? enemyArtPath(kinds.single) : null;
+    Widget enemyBlock(EnemyCombatant enemy, {bool flat = false}) => _EnemyBlock(
+      enemy: enemy,
+      isTarget: identical(enemy, target),
+      showDamage: _settings.showDamageNumbers,
+      flat: flat,
+      portrait: kinds.length > 1 ? enemyArtPath(enemy.def.id) : null,
+      onTap: _ready && !enemy.isOut ? () => setState(() => _selected = enemy) : null,
+    );
     return ColoredBox(
       color: AppColors.ink,
       child: Stack(
@@ -106,39 +119,49 @@ class _CombatScreenState extends State<CombatScreen> {
                   onTap: _skipLog,
                   child: SingleChildScrollView(
                     controller: _pageScroll,
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                    padding: const EdgeInsets.only(bottom: 8),
                     child: Column(
                       children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF3A0A0A),
-                            border: Border(left: BorderSide(color: AppColors.blood, width: 3)),
+                        if (banner != null)
+                          _ArtBanner(
+                            path: banner,
+                            focus: enemyArtFocus(kinds.single),
+                            title: e.enemies.length == 1
+                                ? null
+                                : '${e.enemies.first.def.name} ×${e.enemies.length}',
+                            child: e.enemies.length == 1 ? enemyBlock(e.enemies.single, flat: true) : null,
                           ),
-                          child: TypewriterText(
-                            widget.fight.encounterText,
-                            style: AppText.body(14, color: AppColors.parchDark, italic: true),
-                            msPerChar: _settings.textSpeed.msPerChar,
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(12, banner == null ? 10 : 8, 12, 0),
+                          child: Column(
+                            children: [
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFF3A0A0A),
+                                  border: Border(left: BorderSide(color: AppColors.blood, width: 3)),
+                                ),
+                                child: TypewriterText(
+                                  widget.fight.encounterText,
+                                  style: AppText.body(14, color: AppColors.parchDark, italic: true),
+                                  msPerChar: _settings.textSpeed.msPerChar,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              if (banner == null || e.enemies.length > 1)
+                                for (final enemy in e.enemies)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 5),
+                                    child: enemyBlock(enemy),
+                                  ),
+                              _roundDivider(),
+                              _party(),
+                              const SizedBox(height: 8),
+                              _log(),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        for (final enemy in e.enemies)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 5),
-                            child: _EnemyBlock(
-                              enemy: enemy,
-                              isTarget: identical(enemy, target),
-                              showDamage: _settings.showDamageNumbers,
-                              onTap: _ready && !enemy.isOut
-                                  ? () => setState(() => _selected = enemy)
-                                  : null,
-                            ),
-                          ),
-                        _roundDivider(),
-                        _party(),
-                        const SizedBox(height: 8),
-                        _log(),
                       ],
                     ),
                   ),
@@ -544,80 +567,63 @@ class _EnemyBlock extends StatelessWidget {
     required this.isTarget,
     required this.showDamage,
     required this.onTap,
+    this.flat = false,
+    this.portrait,
   });
   final EnemyCombatant enemy;
   final bool isTarget, showDamage;
   final VoidCallback? onTap;
 
+  /// Drawn without its card, over the banner art (the fight's only enemy).
+  final bool flat;
+
+  /// Art shown beside the card in a mixed fight; tap it to see it whole.
+  final String? portrait;
+
   @override
   Widget build(BuildContext context) {
     final suffix = enemy.isDown ? '  (defeated)' : (enemy.isFleeing ? '  (fled)' : '');
+    final art = portrait;
     return _HpChange(
       hp: enemy.hp,
       enabled: showDamage,
       child: Opacity(
         opacity: enemy.isOut ? 0.4 : 1,
         child: Material(
-          color: const Color(0xFF220D05),
-          shape: RoundedRectangleBorder(
-            side: BorderSide(
-              color: isTarget ? AppColors.bloodLight : const Color(0xFF5A1A1A),
-              width: isTarget ? 2 : 1,
-            ),
-            borderRadius: BorderRadius.circular(2),
-          ),
+          color: flat ? Colors.transparent : const Color(0xFF220D05),
+          shape: flat
+              ? null
+              : RoundedRectangleBorder(
+                  side: BorderSide(
+                    color: isTarget ? AppColors.bloodLight : const Color(0xFF5A1A1A),
+                    width: isTarget ? 2 : 1,
+                  ),
+                  borderRadius: BorderRadius.circular(2),
+                ),
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(9),
-              child: Column(
+              padding: EdgeInsets.all(flat ? 0 : 9),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      if (isTarget)
-                        const Padding(
-                          padding: EdgeInsets.only(right: 4),
-                          child: Icon(Icons.my_location, size: 14, color: AppColors.bloodLight),
-                        ),
-                      Expanded(
-                        child: Text(
-                          '${enemy.name}$suffix',
-                          style: AppText.display(14, color: _enemyRed, bold: true),
+                  if (art != null) ...[
+                    GestureDetector(
+                      key: ValueKey('portrait-${enemy.def.id}'),
+                      onTap: () => _showArt(context, art, enemy.def.name),
+                      child: Container(
+                        decoration: BoxDecoration(border: Border.all(color: const Color(0xFF5A1A1A))),
+                        child: Image.asset(
+                          art,
+                          width: 64,
+                          height: 64,
+                          fit: BoxFit.cover,
+                          alignment: enemyArtFocus(enemy.def.id),
                         ),
                       ),
-                      for (final fx in enemy.effects)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 4),
-                          child: TagChip(titleCase(fx.id), color: AppColors.goldLight),
-                        ),
-                      GestureDetector(
-                        onTap: () => showToast(context, enemy.def.behavior.description),
-                        child: TagChip(enemy.def.behavior.label, color: AppColors.mistLight),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Meter(
-                    enemy.hpRatio,
-                    color: AppColors.blood,
-                    height: 6,
-                    track: const Color(0xFF1A1A1A),
-                  ),
-                  const SizedBox(height: 3),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '${enemy.hp} / ${enemy.maxHp}',
-                        style: AppText.display(10, color: AppColors.parchDeep),
-                      ),
-                      if (enemy.resistance > 0)
-                        Text(
-                          '${(enemy.resistance * 100).round()}% resist',
-                          style: AppText.display(9, color: const Color(0xFFAAAAFF)),
-                        ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 9),
+                  ],
+                  Expanded(child: _details(context, suffix)),
                 ],
               ),
             ),
@@ -626,7 +632,125 @@ class _EnemyBlock extends StatelessWidget {
       ),
     );
   }
+
+  Widget _details(BuildContext context, String suffix) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Row(
+        children: [
+          if (isTarget)
+            const Padding(
+              padding: EdgeInsets.only(right: 4),
+              child: Icon(Icons.my_location, size: 14, color: AppColors.bloodLight),
+            ),
+          Expanded(
+            child: Text(
+              '${enemy.name}$suffix',
+              style: AppText.display(14, color: _enemyRed, bold: true),
+            ),
+          ),
+          for (final fx in enemy.effects)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: TagChip(titleCase(fx.id), color: AppColors.goldLight),
+            ),
+          GestureDetector(
+            onTap: () => showToast(context, enemy.def.behavior.description),
+            child: TagChip(enemy.def.behavior.label, color: AppColors.mistLight),
+          ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      Meter(
+        enemy.hpRatio,
+        color: AppColors.blood,
+        height: 6,
+        track: const Color(0xFF1A1A1A),
+      ),
+      const SizedBox(height: 3),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            '${enemy.hp} / ${enemy.maxHp}',
+            style: AppText.display(10, color: AppColors.parchDeep),
+          ),
+          if (enemy.resistance > 0)
+            Text(
+              '${(enemy.resistance * 100).round()}% resist',
+              style: AppText.display(9, color: const Color(0xFFAAAAFF)),
+            ),
+        ],
+      ),
+    ],
+  );
 }
+
+/// The enemy art across the top of a one-kind fight, fading into the ink at
+/// its lower edge, where [child] (the enemy's card) or [title] sits.
+class _ArtBanner extends StatelessWidget {
+  const _ArtBanner({required this.path, required this.focus, this.title, this.child});
+  final String path;
+  final Alignment focus;
+  final String? title;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    key: const ValueKey('enemy-banner'),
+    constraints: const BoxConstraints(maxHeight: 280),
+    child: AspectRatio(
+      aspectRatio: 16 / 9,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(path, fit: BoxFit.cover, alignment: focus),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(12, 28, 12, 8),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x001A1208), Color(0xEB1A1208)],
+                  stops: [0, 0.55],
+                ),
+              ),
+              child:
+                  child ??
+                  Text(title ?? '', style: AppText.display(15, color: _enemyRed, bold: true)),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The whole picture, for a portrait tapped in a mixed fight.
+void _showArt(BuildContext context, String path, String name) => showDialog<void>(
+  context: context,
+  builder: (ctx) => Dialog(
+    backgroundColor: AppColors.ink,
+    insetPadding: const EdgeInsets.all(16),
+    shape: const RoundedRectangleBorder(side: BorderSide(color: AppColors.blood)),
+    child: GestureDetector(
+      onTap: () => Navigator.of(ctx).pop(),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset(path, fit: BoxFit.contain),
+          Padding(
+            padding: const EdgeInsets.all(10),
+            child: Text(name, style: AppText.display(15, color: _enemyRed, bold: true)),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
 
 class _PartyCard extends StatelessWidget {
   const _PartyCard({

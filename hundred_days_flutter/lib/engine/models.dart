@@ -399,7 +399,12 @@ class Branch {
       mainRoadMarch = MarchRule.from(_m(j['mainRoad'])['march']),
       rumor = j['rumor'] as String?,
       entryScene = j['entryScene'] as String?,
-      exitScene = j['exitScene'] as String?;
+      exitScene = j['exitScene'] as String?,
+      rewards = BranchRewards.fromJson(BranchKind.from(j['kind']), _m(j['rewards'])),
+      guardianId = _m(j['guardian'])['enemyId'] as String?,
+      guardianAt =
+          _in(_m(j['guardian'])['at']) ?? (j['locations'] as List).map((v) => _i(v)).lastOrNull,
+      prizeGold = _in(_m(j['guardian'])['prizeGold']);
 
   final String id, name;
   final BranchKind kind;
@@ -412,6 +417,13 @@ class Branch {
   /// For a split: the march rule on main-road positions forkAt..rejoinAt-1.
   final MarchRule mainRoadMarch;
   final String? rumor, entryScene, exitScene;
+  final BranchRewards rewards;
+
+  /// A guardian at [guardianAt] (the last location unless set). Beating it
+  /// pays a prize: a loot roll one tier up, plus gold.
+  final String? guardianId;
+  final int? guardianAt;
+  final int? prizeGold;
 
   int get length => locations.length;
 
@@ -430,6 +442,71 @@ class Branch {
     // branch's rejoin can be taken after it.
     bool inside(Branch d, Branch b) => d.isDelve && d.forkAt > b.forkAt && d.forkAt < b.rejoinAt;
     return inside(this, o) || inside(o, this) || forkAt == o.forkAt;
+  }
+}
+
+/// What a harder route pays (PLAN_BRANCH_ROUTES section 5). Defaults by kind;
+/// a branch's `rewards` object overrides any of them.
+class BranchRewards {
+  BranchRewards.fromJson(BranchKind kind, Json j)
+    : xpMult = _d(j['xpMult'], _defaults[kind]![0]),
+      dropChance = _d(j['dropChance'], _defaults[kind]![1]),
+      cacheChance = _d(j['cacheChance'], _defaults[kind]![2]),
+      fightMult = _d(j['fightMult'], _defaults[kind]![3]);
+
+  /// xpMult, dropChance, cacheChance, fightMult.
+  static const _defaults = {
+    BranchKind.split: [1.4, 0.30, 0.12, 1.35],
+    BranchKind.side: [1.25, 0.20, 0.08, 1.2],
+    BranchKind.cave: [1.3, 0.25, 0.15, 1.4],
+  };
+
+  /// Multiplies XP from fights.
+  final double xpMult;
+
+  /// Chance of an item after a won fight (rolled twice for an elite).
+  final double dropChance;
+
+  /// Chance of a cache on a day spent foraging or hunting.
+  final double cacheChance;
+
+  /// Multiplies the chance of a fight.
+  final double fightMult;
+}
+
+/// Weighted item ids for branch drops, caches and prizes, by road tier.
+class BranchLoot {
+  BranchLoot.fromJson(Json j)
+    : tiers = [
+        for (final name in tierNames)
+          [
+            for (final e in _ml(_m(j['tiers'])[name]))
+              (itemId: e['itemId'] as String, weight: _d(e['weight'], 1)),
+          ],
+      ];
+
+  static const tierNames = ['early', 'middle', 'late'];
+
+  /// Indexed by [tierAt].
+  final List<List<({String itemId, double weight})>> tiers;
+
+  /// 0 early (below 40), 1 middle (40 to 92), 2 late (93 on).
+  static int tierAt(num position) => position < 40
+      ? 0
+      : position < 93
+      ? 1
+      : 2;
+
+  /// One weighted pick from [tier] (clamped), or null if the tier is empty.
+  String? pick(int tier, double roll) {
+    final list = tiers[tier.clamp(0, tiers.length - 1)];
+    if (list.isEmpty) return null;
+    var cursor = roll * list.fold(0.0, (s, e) => s + e.weight);
+    for (final e in list) {
+      cursor -= e.weight;
+      if (cursor < 0) return e.itemId;
+    }
+    return list.last.itemId;
   }
 }
 
@@ -1786,6 +1863,7 @@ class GameState {
   final int difficulty;
   int rngState;
   int dayNumber = 1;
+
   /// Main-road location. While on a branch it stays at the branch's fork;
   /// use `Rules.here` for the place and `Rules.position` for progress.
   int locationId = 1;

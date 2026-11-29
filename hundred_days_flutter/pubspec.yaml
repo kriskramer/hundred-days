@@ -21,6 +21,7 @@ flutter:
   assets:
     - assets/data/
     - assets/images/backgrounds/
+    - assets/images/enemies/
   fonts:
     - family: Cinzel
       fonts:

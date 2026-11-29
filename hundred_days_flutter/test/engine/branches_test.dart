@@ -410,4 +410,286 @@ void main() {
       }
     });
   });
+
+  // ───────────────────── Phase 2: rewards ─────────────────────
+
+  List<String> tierIds(int t) => [for (final e in d.branchLoot.tiers[t]) e.itemId];
+
+  GameState emptyPack(GameState g) {
+    g.items.clear();
+    return g;
+  }
+
+  group('rewards by kind', () {
+    test('defaults per kind', () {
+      final split = d.branch('test_split')!.rewards;
+      expect(
+        [split.xpMult, split.dropChance, split.cacheChance, split.fightMult],
+        [1.4, 0.30, 0.12, 1.35],
+      );
+      final cave = d.branch('test_delve')!.rewards;
+      expect(
+        [cave.xpMult, cave.dropChance, cave.cacheChance, cave.fightMult],
+        [1.3, 0.25, 0.15, 1.4],
+      );
+      expect(d.branch('test_through')!.rewards.fightMult, 1.4);
+    });
+
+    test('a rewards object overrides only the named fields', () {
+      final side = d.branch('test_side')!.rewards;
+      expect(side.xpMult, 2.0);
+      expect(side.dropChance, 0.20);
+      expect(side.cacheChance, 0.08);
+      expect(side.fightMult, 1.2);
+    });
+
+    test('Rules.rewards is null on the main road', () {
+      expect(Rules.rewards(_quiet(36)), isNull);
+      expect(Rules.rewards(_onBranch('test_side', 1)), isNotNull);
+    });
+  });
+
+  group('branch loot table', () {
+    test('tierAt boundaries', () {
+      expect(BranchLoot.tierAt(39.9), 0);
+      expect(BranchLoot.tierAt(40), 1);
+      expect(BranchLoot.tierAt(92.9), 1);
+      expect(BranchLoot.tierAt(93), 2);
+      expect(BranchLoot.tierAt(0), 0);
+      expect(BranchLoot.tierAt(125), 2);
+    });
+
+    test('pick is weighted by roll and clamps the tier', () {
+      final loot = d.branchLoot;
+      for (var t = 0; t < 3; t++) {
+        expect(loot.pick(t, 0.0), tierIds(t).first);
+        expect(loot.pick(t, 0.999), tierIds(t).last);
+      }
+      expect(loot.pick(5, 0.0), tierIds(2).first);
+      expect(loot.pick(5, 0.999), tierIds(2).last);
+      expect(loot.pick(-1, 0.0), tierIds(0).first);
+      // Early weights 3,3,3,...: 0.2 of the total (18) is 3.6, inside the second item.
+      expect(loot.pick(0, 0.2), tierIds(0)[1]);
+    });
+
+    test('the real table passes validation', () {
+      expect(d.validateBranches(), isEmpty);
+      for (var t = 0; t < 3; t++) {
+        expect(tierIds(t), isNotEmpty);
+      }
+    });
+  });
+
+  group('branch XP', () {
+    int xpFor(GameState g, int xp) {
+      final before = g.xp;
+      EngineHarness(g).engine.resolveCombat(victory(xp: xp));
+      return g.xp - before;
+    }
+
+    test('test_side doubles', () => expect(xpFor(_onBranch('test_side', 1), 10), 20));
+    test('the main road is unchanged', () => expect(xpFor(_quiet(36), 10), 10));
+    test('test_split gives 14', () => expect(xpFor(_onBranch('test_split', 1), 10), 14));
+  });
+
+  group('branch drops', () {
+    test('a hit adds one item from the early tier', () {
+      final g = emptyPack(_onBranch('test_side', 1));
+      expect(Rules.lootTier(g), 0);
+      EngineHarness(g, rng: scripted([0.0, 0.0])).engine.resolveCombat(victory());
+      expect(g.items, hasLength(1));
+      expect(g.items.single.definitionId, tierIds(0).first);
+    });
+
+    test('the pick uses the second roll', () {
+      final g = emptyPack(_onBranch('test_side', 1));
+      EngineHarness(g, rng: scripted([0.0, 0.999])).engine.resolveCombat(victory());
+      expect(g.items.single.definitionId, tierIds(0).last);
+    });
+
+    test('a miss adds nothing', () {
+      final g = emptyPack(_onBranch('test_side', 1));
+      EngineHarness(g, rng: scripted([0.99])).engine.resolveCombat(victory());
+      expect(g.items, isEmpty);
+    });
+
+    test('a defeat drops nothing', () {
+      final g = emptyPack(_onBranch('test_side', 1));
+      EngineHarness(g, rng: scripted([0.0, 0.0])).engine.resolveCombat(defeat(health: -1));
+      expect(g.items, isEmpty);
+    });
+
+    test('the main road rolls no drop; a branch miss costs exactly one extra roll', () {
+      final road = emptyPack(_quiet(36));
+      final roadRng = ScriptedRng([]);
+      EngineHarness(road, rng: roadRng.fn).engine.resolveCombat(victory());
+      expect(road.items, isEmpty);
+
+      final branch = emptyPack(_onBranch('test_side', 1));
+      final branchRng = ScriptedRng([]);
+      EngineHarness(branch, rng: branchRng.fn).engine.resolveCombat(victory());
+      expect(branchRng.used, roadRng.used + 1);
+    });
+  });
+
+  group('branch guardians', () {
+    bool narrated(GameState g, String text) => g.turnHistory.any(
+      (t) => t.narrative.contains(text) || (t.eventOutcome?.summary?.contains(text) ?? false),
+    );
+
+    test('a through-cave guardian at the last step', () {
+      final at3 = _onBranch('test_through', 3);
+      expect(Rules.here(at3), 9303);
+      expect(Rules.guardianHere(at3), isTrue);
+      expect(Rules.dangerNearby(at3), isTrue);
+      final at2 = _onBranch('test_through', 2);
+      expect(Rules.guardianHere(at2), isFalse);
+      expect(Rules.dangerNearby(at2), isFalse);
+    });
+
+    test('eliteHere on a split follows guardianAt', () {
+      final e = Rules.eliteHere(_onBranch('test_split', 2));
+      expect(e, isNotNull);
+      expect(e!.locationId, 9002);
+      expect(e.enemyType, 'wolves');
+      expect(Rules.eliteHere(_onBranch('test_split', 1)), isNull);
+      expect(Rules.eliteHere(_onBranch('test_split', 3)), isNull);
+      expect(Rules.eliteHere(_onBranch('test_side', 2)), isNull);
+    });
+
+    test('a layout elite at the fork never applies on a branch', () {
+      final g = _onBranch('test_side', 2);
+      g.runLayout.eliteSpawns.add(EliteSpawn(36, 'wolves'));
+      expect(Rules.eliteHere(g), isNull);
+      expect(Rules.guardianHere(g), isFalse);
+      g
+        ..branchId = null
+        ..branchStep = 0;
+      expect(Rules.eliteHere(g)?.enemyType, 'wolves');
+    });
+
+    test('camping at the guardian queues the elite fight', () {
+      final g = _onBranch('test_through', 3);
+      final h = EngineHarness(g);
+      h.engine.submit(TurnAction.camp);
+      expect(h.combatEvents, hasLength(1));
+      expect(h.combatEvents.single.id, 'elite_spawn_9303');
+      expect(h.combatEvents.single.tags, contains('location_ambush'));
+    });
+
+    test('beating it clears the location and pays prize gold and a late item', () {
+      final g = emptyPack(_onBranch('test_through', 3));
+      expect(Rules.position(g), closeTo(45.5, 1e-9));
+      expect(Rules.lootTier(g), 1);
+      final h = EngineHarness(g);
+      h.engine.submit(TurnAction.camp);
+      expect(h.awaitingCombat, isTrue);
+      final gold = g.gold;
+      h.engine.resolveCombat(victory());
+      expect(g.clearedLocations, contains(9303));
+      expect(Rules.guardianHere(g), isFalse);
+      expect(Rules.prizeGold(g), 15 + 45.5 ~/ 4);
+      expect(g.gold - gold, 26);
+      expect(g.items, hasLength(1));
+      expect(tierIds(2), contains(g.items.single.definitionId));
+    });
+
+    test('a fixture prize of 40 gold on the split', () {
+      final g = emptyPack(_onBranch('test_split', 2));
+      final h = EngineHarness(g);
+      h.engine.submit(TurnAction.camp);
+      expect(h.combatEvents.single.id, 'elite_spawn_9002');
+      final gold = g.gold;
+      h.engine.resolveCombat(victory());
+      expect(g.gold - gold, 40);
+      expect(g.items, hasLength(1));
+      expect(tierIds(2), contains(g.items.single.definitionId));
+    });
+
+    test('a full pack leaves the prize behind', () {
+      final g = _onBranch('test_through', 3);
+      final lootIds = {for (var t = 0; t < 3; t++) ...tierIds(t)};
+      g.items.clear();
+      for (final def in d.items) {
+        if (g.items.length >= g.maxSlots) break;
+        if (lootIds.contains(def.id) || def.id == 'travelers_pack') continue;
+        giveItem(g, def.id);
+      }
+      // Too few items sit outside the loot table: top up with loot items, then make
+      // every stack full so a prize cannot merge into one.
+      for (final id in lootIds) {
+        if (g.items.length >= g.maxSlots) break;
+        if (id == 'travelers_pack') continue;
+        giveItem(g, id);
+      }
+      for (final i in g.items) {
+        i.quantity = d.item(i.definitionId)!.maxStack;
+      }
+      expect(g.items.length, g.maxSlots);
+      final before = [for (final i in g.items) '${i.definitionId}x${i.quantity}'];
+      final h = EngineHarness(g);
+      h.engine.submit(TurnAction.camp);
+      h.engine.resolveCombat(victory());
+      expect(narrated(g, 'Your pack was full'), isTrue);
+      expect([for (final i in g.items) '${i.definitionId}x${i.quantity}'], before);
+    });
+  });
+
+  group('branch caches', () {
+    GameState foragingGame() => emptyPack(_onBranch('test_side', 1))..food = 20;
+
+    test('cache chance and the reveal multiplier', () {
+      final g = _onBranch('test_side', 1);
+      expect(Rules.cacheChance(g), closeTo(0.08, 1e-9));
+      addCompanion(g, 'velma');
+      expect(Rules.revealsHidden(g), isTrue);
+      expect(Rules.cacheChance(g), closeTo(0.2, 1e-9));
+      expect(Rules.cacheChance(_quiet(36)), 0);
+    });
+
+    test('cache gold is 5 plus position over 5', () {
+      final g = _onBranch('test_side', 1);
+      expect(Rules.cacheGold(g), 5 + Rules.position(g) ~/ 5);
+    });
+
+    test('a forage cache pays gold and an item', () {
+      final hit = foragingGame();
+      final miss = foragingGame();
+      // Rolls in order: forage yield, cache roll, loot pick.
+      EngineHarness(hit, rng: scripted([0.5, 0.0, 0.0])).engine.submit(const TurnAction.forage());
+      EngineHarness(miss, rng: scripted([0.5, 0.99])).engine.submit(const TurnAction.forage());
+      expect(hit.gold - miss.gold, Rules.cacheGold(hit));
+      expect(hit.items, hasLength(1));
+      expect(hit.items.single.definitionId, tierIds(0).first);
+      expect(miss.items, isEmpty);
+    });
+
+    test('the main road gets no cache', () {
+      final quietLoc = [
+        for (var l = 1; l <= 100; l++)
+          if (d.location(l).hostileMobs.isEmpty && !Rules.bossNearby(_quiet(l))) l,
+      ].first;
+      final road = emptyPack(_quiet(quietLoc));
+      // The same script that makes a branch cache hit: yield, cache roll, pick.
+      EngineHarness(road, rng: scripted([0.5, 0.0, 0.0])).engine.submit(const TurnAction.forage());
+      final text = [for (final t in road.turnHistory) t.narrative].join(' ');
+      expect(text.contains('cache'), isFalse);
+      expect(Rules.cacheChance(road), 0);
+    });
+  });
+
+  group('branch fight chance', () {
+    test('a split multiplies the road pacing by its fight multiplier', () {
+      final g = _onBranch('test_split', 1);
+      expect(
+        Rules.combatChanceMult(g),
+        closeTo(Rules.encounterMultipliers(Rules.position(g)).combat * 1.35, 1e-9),
+      );
+    });
+
+    test('the main road is unchanged', () {
+      final g = _quiet(50);
+      expect(Rules.combatChanceMult(g), closeTo(Rules.encounterMultipliers(50).combat, 1e-9));
+    });
+  });
 }

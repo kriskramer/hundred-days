@@ -10,6 +10,13 @@ abstract final class GameBalance {
   static const int branchForcedMarchFatigue = 2;
   static const double branchForcedMarchMoraleMult = 1.5;
 
+  // Branch rewards (section 5). Cache gold is base + position / divisor; a
+  // guardian's prize is a loot roll one tier up plus prize gold.
+  static const int branchCacheGoldBase = 5;
+  static const int branchCacheGoldPositionDivisor = 5;
+  static const int branchPrizeGoldBase = 15;
+  static const int branchPrizeGoldPositionDivisor = 4;
+
   static const double critChance = 0.10;
   static const double critMultiplier = 1.75;
   static const double damageVarianceMin = 0.80;

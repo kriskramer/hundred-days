@@ -15,6 +15,11 @@
       "march": "hard",
       "mainRoad": {
         "march": "hard"
+      },
+      "guardian": {
+        "enemyId": "wolves",
+        "at": 9002,
+        "prizeGold": 40
       }
     },
     {
@@ -30,7 +35,10 @@
         9104,
         9105
       ],
-      "march": "hard"
+      "march": "hard",
+      "rewards": {
+        "xpMult": 2.0
+      }
     },
     {
       "id": "test_delve",
@@ -55,7 +63,10 @@
         9302,
         9303
       ],
-      "march": "none"
+      "march": "none",
+      "guardian": {
+        "enemyId": "wolves"
+      }
     }
   ],
   "locations": [

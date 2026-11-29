@@ -20,10 +20,10 @@ class TurnAction {
     this.detourThreadId,
     this.branchId,
   }) : action = PlayerAction.move,
-      hunt = false,
-      atInn = false,
-      targetCompanionId = null,
-      quest = null;
+       hunt = false,
+       atInn = false,
+       targetCompanionId = null,
+       quest = null;
   const TurnAction.forage({this.hunt = false, this.quest})
     : action = PlayerAction.hunt,
       forcedMarch = false,
@@ -152,11 +152,33 @@ class TurnEngine {
         : null;
     g.pendingQuestCombat = null;
 
+    final rewards = Rules.rewards(g);
+    final guardianBeaten =
+        victory &&
+        quest == null &&
+        (event == null || event.tags.contains('location_ambush')) &&
+        Rules.guardianHere(g);
     if (victory && quest == null) {
       if (wasBoss || event == null || event.tags.contains('location_ambush')) {
         g.clearedLocations.add(loc);
       }
       if (wasBoss) g.firedEventIds.add(Bosses.eventByLocation[loc]!);
+    }
+
+    // A harder route pays in XP and items (PLAN_BRANCH_ROUTES section 5).
+    final xp = rewards == null ? r.xpGained : (r.xpGained * rewards.xpMult).round();
+    final looted = [...r.lootedItems];
+    var prizeGold = 0;
+    if (victory && rewards != null) {
+      final tier = Rules.lootTier(g);
+      final loot = GameData.instance.branchLoot;
+      for (var i = 0; i < (guardianBeaten ? 2 : 1); i++) {
+        if (random() < rewards.dropChance) looted.addAll([?loot.pick(tier, random())]);
+      }
+      if (guardianBeaten) {
+        looted.addAll([?loot.pick(tier + 1, random())]);
+        prizeGold = Rules.prizeGold(g);
+      }
     }
 
     _combatThisTurn = true;
@@ -167,7 +189,7 @@ class TurnEngine {
       Inventory.remove(g, id);
     }
     final lost = <String>[];
-    for (final id in r.lootedItems) {
+    for (final id in looted) {
       if (Inventory.add(g, id) != null) lost.add(id);
     }
 
@@ -175,7 +197,10 @@ class TurnEngine {
     var healthDelta = r.healthDelta;
     if (quest != null && g.health + healthDelta <= 0) healthDelta = 1 - g.health;
 
-    var narrative = _combatNarrative(r);
+    var narrative = _combatNarrative(r, xp: xp, gold: r.goldGained + prizeGold, loot: looted);
+    if (guardianBeaten) {
+      narrative += ' The guardian falls, and what it guarded is yours.';
+    }
     if (lost.isNotEmpty) {
       narrative +=
           ' Your pack was full — left behind: '
@@ -183,8 +208,8 @@ class TurnEngine {
     }
     final delta = StatDelta(
       'combat',
-      xp: r.xpGained,
-      gold: r.goldGained,
+      xp: xp,
+      gold: r.goldGained + prizeGold,
       food: r.foodGained,
       health: healthDelta,
       morale: r.moraleDelta + fatigue,
@@ -225,7 +250,7 @@ class TurnEngine {
           eventOutcome: outcome,
           narrative: narrative,
           netFood: r.foodGained,
-          netGold: r.goldGained,
+          netGold: r.goldGained + prizeGold,
           netHealth: healthDelta,
           netMorale: r.moraleDelta + fatigue,
         ),
@@ -780,8 +805,26 @@ class TurnEngine {
             'Net food: ${net >= 0 ? '+' : ''}${net.toStringAsFixed(1)}.',
       ),
     );
+    _maybeCache();
     if (hunting) _huntToll();
     _maybeHazardAmbush(PlayerAction.hunt);
+  }
+
+  /// Off the main road, a day's searching can turn up a cache.
+  void _maybeCache() {
+    if (!Rules.onBranch(g) || random() >= Rules.cacheChance(g)) return;
+    final gold = Rules.cacheGold(g);
+    final item = GameData.instance.branchLoot.pick(Rules.lootTier(g), random());
+    var text = 'You find a cache left by someone who never came back for it: $gold gold';
+    if (item != null) {
+      final name = GameData.instance.itemName(item);
+      text += Inventory.add(g, item) == null
+          ? ' and $name.'
+          : '. There is $name too, but your pack is full.';
+    } else {
+      text += '.';
+    }
+    _addDelta(StatDelta('branch_cache', gold: gold, narrative: text));
   }
 
   /// The price of a long day's chase: fatigue always, sometimes an injury.
@@ -991,7 +1034,7 @@ class TurnEngine {
       }
       return;
     }
-    final elite = g.runLayout.eliteAt(loc);
+    final elite = Rules.eliteHere(g);
     if (elite != null && !g.clearedLocations.contains(loc)) {
       if (!arrived) {
         turn.eventsQueue.add(
@@ -1020,7 +1063,7 @@ class TurnEngine {
     if (g.clearedLocations.contains(here)) return;
     // Already fighting the elite, boss or quest foe here.
     if (_turn!.eventsQueue.any((e) => e.isCombat)) return;
-    final mult = Rules.encounterMultipliers(Rules.position(g)).combat;
+    final mult = Rules.combatChanceMult(g);
     final spawned = GameData.instance
         .location(here)
         .hostileMobs
@@ -1048,7 +1091,7 @@ class TurnEngine {
     final loc = GameData.instance.location(Rules.here(g));
     final danger = Rules.region(g).dangerLevel;
     final safe = loc.isTown || danger <= 1;
-    final mult = Rules.encounterMultipliers(Rules.position(g)).combat;
+    final mult = Rules.combatChanceMult(g);
     final chance = safe
         ? 0.0
         : danger * GameBalance.hazardAmbushChancePerDanger * mult * Rules.tier(g).aggro;
@@ -1399,13 +1442,18 @@ class TurnEngine {
 
   void _log(String text) => _turn?.log.add(text);
 
-  String _combatNarrative(CombatResult r) {
+  String _combatNarrative(
+    CombatResult r, {
+    required int xp,
+    required int gold,
+    required List<String> loot,
+  }) {
     switch (r.outcome) {
       case CombatOutcome.victory:
-        final loot = r.lootedItems.map(GameData.instance.itemName).join(', ');
-        return 'Victory! You gained ${r.xpGained} XP'
-            '${r.goldGained > 0 ? ' and ${r.goldGained} gold' : ''}.'
-            '${loot.isEmpty ? '' : ' Found: $loot.'}';
+        final items = loot.map(GameData.instance.itemName).join(', ');
+        return 'Victory! You gained $xp XP'
+            '${gold > 0 ? ' and $gold gold' : ''}.'
+            '${items.isEmpty ? '' : ' Found: $items.'}';
       case CombatOutcome.defeat:
         return 'You were defeated. The party regroups, battered.';
       case CombatOutcome.fled:

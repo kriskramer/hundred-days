@@ -93,6 +93,43 @@ abstract final class Rules {
     ];
   }
 
+  /// What the current branch pays, or null on the main road.
+  static BranchRewards? rewards(GameState g) => branch(g)?.rewards;
+
+  /// Combat chance multiplier: road pacing times the branch's fight multiplier.
+  static double combatChanceMult(GameState g) =>
+      encounterMultipliers(position(g)).combat * (rewards(g)?.fightMult ?? 1);
+
+  /// The elite standing here: the run layout's on the main road, the
+  /// guardian on a branch. Callers check [GameState.clearedLocations].
+  static EliteSpawn? eliteHere(GameState g) {
+    final b = branch(g);
+    final loc = here(g);
+    if (b == null) return g.runLayout.eliteAt(loc);
+    final id = b.guardianId;
+    return id != null && b.guardianAt == loc ? EliteSpawn(loc, id) : null;
+  }
+
+  /// An unbeaten branch guardian stands here.
+  static bool guardianHere(GameState g) =>
+      onBranch(g) && eliteHere(g) != null && !g.clearedLocations.contains(here(g));
+
+  /// Chance of a cache on a day's foraging or hunting on a branch.
+  static double cacheChance(GameState g) => math.min(
+    1.0,
+    (rewards(g)?.cacheChance ?? 0) * (revealsHidden(g) ? GameBalance.revealCacheMultiplier : 1),
+  );
+
+  static int cacheGold(GameState g) =>
+      GameBalance.branchCacheGoldBase + position(g) ~/ GameBalance.branchCacheGoldPositionDivisor;
+
+  static int prizeGold(GameState g) =>
+      branch(g)?.prizeGold ??
+      GameBalance.branchPrizeGoldBase + position(g) ~/ GameBalance.branchPrizeGoldPositionDivisor;
+
+  /// Loot tier for the current road position.
+  static int lootTier(GameState g) => BranchLoot.tierAt(position(g));
+
   /// The march rule for the next move.
   static MarchRule marchRule(GameState g) {
     final b = branch(g);
@@ -304,8 +341,7 @@ abstract final class Rules {
   static bool dangerNearby(GameState g) {
     final loc = here(g);
     return !g.clearedLocations.contains(loc) &&
-        (GameData.instance.location(loc).hostileMobs.isNotEmpty ||
-            g.runLayout.eliteAt(loc) != null);
+        (GameData.instance.location(loc).hostileMobs.isNotEmpty || eliteHere(g) != null);
   }
 
   // ── Progression ──

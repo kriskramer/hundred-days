@@ -30,6 +30,7 @@ class GameData implements ContentLookup {
     bossAdvantages = list(files['bossAdvantages']).map(BossAdvantages.fromJson).toList();
     difficultyTiers = list(files['difficulty']).map(DifficultyTier.fromJson).toList();
     branches = list(map('branches')['branches']).map(Branch.fromJson).toList();
+    branchLoot = BranchLoot.fromJson(map('branchLoot'));
     final cfg = map('config');
     xpThresholds = (cfg['xpThresholds'] as List).map((e) => (e as num).toInt()).toList();
     final start = (cfg['startingResources'] as Map).cast<String, dynamic>();
@@ -67,6 +68,7 @@ class GameData implements ContentLookup {
     'bossAdvantages',
     'difficulty',
     'branches',
+    'branchLoot',
     'config',
   ];
 
@@ -99,6 +101,7 @@ class GameData implements ContentLookup {
   late final List<BossAdvantages> bossAdvantages;
   late final List<DifficultyTier> difficultyTiers;
   late final List<Branch> branches;
+  late final BranchLoot branchLoot;
   late final List<int> xpThresholds;
   late final double startFood;
   late final int startGold, startHealth, startSlots;
@@ -171,7 +174,9 @@ class GameData implements ContentLookup {
       if (b.forkAt < 1 || b.rejoinAt > 125 || b.rejoinAt < b.forkAt) {
         out.add('$at: bad fork/rejoin ${b.forkAt}->${b.rejoinAt}');
       }
-      if (b.isDelve && b.kind != BranchKind.cave) out.add('$at: only a cave may rejoin at its fork');
+      if (b.isDelve && b.kind != BranchKind.cave) {
+        out.add('$at: only a cave may rejoin at its fork');
+      }
       if (b.locations.isEmpty) out.add('$at: no locations');
       for (var p = b.forkAt + 1; p < b.rejoinAt; p++) {
         if (Bosses.isBossLocation(p)) out.add('$at: skips the boss at $p');
@@ -194,6 +199,12 @@ class GameData implements ContentLookup {
       for (final scene in [b.entryScene, b.exitScene].nonNulls) {
         if (dialogue(scene) == null) out.add('$at: scene $scene not found');
       }
+      if (b.guardianId case final String g) {
+        if (enemyByIdOrName(g) == null) out.add('$at: guardian $g not found');
+        if (!b.locations.contains(b.guardianAt)) {
+          out.add('$at: guardian location ${b.guardianAt} is not on the branch');
+        }
+      }
     }
     final splits = branches.where((b) => b.kind == BranchKind.split).toList();
     for (var i = 0; i < splits.length; i++) {
@@ -201,6 +212,18 @@ class GameData implements ContentLookup {
         if (splits[i].overlaps(splits[j])) {
           out.add('splits ${splits[i].id} and ${splits[j].id} overlap');
         }
+      }
+    }
+    for (final (i, tier) in branchLoot.tiers.indexed) {
+      if (tier.isEmpty) out.add('branchLoot: tier ${BranchLoot.tierNames[i]} is empty');
+      for (final e in tier) {
+        final def = _itemById[e.itemId];
+        if (def == null) {
+          out.add('branchLoot: item ${e.itemId} not found');
+        } else if (def.rarity == Rarity.unique) {
+          out.add('branchLoot: unique item ${e.itemId}');
+        }
+        if (e.weight <= 0) out.add('branchLoot: item ${e.itemId} has weight ${e.weight}');
       }
     }
     for (final l in locations) {

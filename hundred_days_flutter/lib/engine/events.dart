@@ -30,7 +30,7 @@ abstract final class Events {
 
       var p = e.conditions.probability;
       if (e.isCombat) {
-        p *= mult.combat;
+        p *= Rules.combatChanceMult(g);
       } else if (e.type == EventType.npcEncounter || e.tags.contains('npc_encounter')) {
         p *= mult.npc;
       }

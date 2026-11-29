@@ -221,7 +221,7 @@ abstract final class Encounters {
         if (def != null) return [EnemyCombatant.scaled(def, pos, tier)];
       }
     }
-    final elite = g.runLayout.eliteAt(loc);
+    final elite = Rules.eliteHere(g);
     final eliteHere = elite != null && !g.clearedLocations.contains(loc);
     if (eliteHere && (event == null || event.tags.contains('location_ambush'))) {
       final def = data.enemyByIdOrName(elite.enemyType);
