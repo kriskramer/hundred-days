@@ -5,6 +5,7 @@ import '../../engine/dialogue_engine.dart';
 import '../../engine/models.dart';
 import '../../engine/turn_engine.dart';
 import '../../state/game_controller.dart';
+import '../dialogue_art.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
@@ -47,6 +48,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
     final narrator = node.speakerName == 'Narrator';
     final ready = _typed || s.isComplete;
     final g = c.game;
+    final art = dialogueArtPath(s.dialogue.id);
 
     return ColoredBox(
       color: AppColors.parchment,
@@ -95,6 +97,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (art != null) _art(art),
                     Text(
                       'Location ${g.locationId}  ·  Day ${g.dayNumber}',
                       style: AppText.display(10, color: AppColors.mist, spacing: 1.5),
@@ -142,6 +145,29 @@ class _DialogueScreenState extends State<DialogueScreen> {
       ),
     );
   }
+
+  /// The scene's picture, shown above the text for the whole conversation.
+  Widget _art(String path) => Padding(
+    key: const ValueKey('dialogue-art'),
+    padding: const EdgeInsets.only(bottom: 14),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 260),
+      child: AspectRatio(
+        aspectRatio: 16 / 10,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.parchDeep),
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: Image.asset(path, fit: BoxFit.cover, alignment: dialogueArtFocus),
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _speech(DialogueNode node, bool narrator) => Row(
     key: ValueKey(node.id),

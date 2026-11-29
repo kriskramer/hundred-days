@@ -16,6 +16,23 @@ import '../widgets/common.dart';
 final _flavour = math.Random();
 String _pick(List<String> list) => list[_flavour.nextInt(list.length)];
 
+/// A faint interior sketch (`assets/images/backgrounds/<name>_interior.jpg`)
+/// drawn behind [child], like the road screen's location backdrops.
+Widget _interior(String name, double opacity, Widget child) => Stack(
+  children: [
+    Positioned.fill(
+      key: ValueKey('interior-$name'),
+      child: IgnorePointer(
+        child: Opacity(
+          opacity: opacity,
+          child: Image.asset('assets/images/backgrounds/${name}_interior.jpg', fit: BoxFit.cover),
+        ),
+      ),
+    ),
+    child,
+  ],
+);
+
 const _greetings = [
   'nods as you enter, hands folded on the counter',
   "looks up from their ledger with a merchant's eye",
@@ -108,118 +125,122 @@ class _MerchantScreenState extends State<MerchantScreen> {
     ];
     return ColoredBox(
       color: AppColors.ink,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      child: _interior(
+        'shop',
+        0.2,
+        Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          m?.isRoaming == true ? 'ROAMING MERCHANT' : 'MERCHANT',
+                          style: AppText.display(10, color: AppColors.gold, bold: true, spacing: 2),
+                        ),
+                        Text(
+                          m?.name ?? 'Merchant',
+                          style: AppText.display(20, color: AppColors.parchment),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
+                      Text('GOLD', style: AppText.display(9, color: AppColors.mistLight, spacing: 1)),
                       Text(
-                        m?.isRoaming == true ? 'ROAMING MERCHANT' : 'MERCHANT',
-                        style: AppText.display(10, color: AppColors.gold, bold: true, spacing: 2),
-                      ),
-                      Text(
-                        m?.name ?? 'Merchant',
-                        style: AppText.display(20, color: AppColors.parchment),
+                        '${g.gold}',
+                        style: AppText.display(20, color: AppColors.goldLight, bold: true),
                       ),
                     ],
                   ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text('GOLD', style: AppText.display(9, color: AppColors.mistLight, spacing: 1)),
-                    Text(
-                      '${g.gold}',
-                      style: AppText.display(20, color: AppColors.goldLight, bold: true),
-                    ),
-                  ],
-                ),
-                IconButton(
-                  tooltip: 'Leave shop',
-                  onPressed: c.backToRoad,
-                  icon: const Icon(Icons.close, color: AppColors.parchment),
-                ),
-              ],
-            ),
-          ),
-          if (Shops.hasDiscount(g))
-            Container(
-              width: double.infinity,
-              color: AppColors.inkLight,
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text(
-                "Merchant's Ring — prices reduced 20%",
-                textAlign: TextAlign.center,
-                style: AppText.body(13, color: AppColors.gold, italic: true),
+                  IconButton(
+                    tooltip: 'Leave shop',
+                    onPressed: c.backToRoad,
+                    icon: const Icon(Icons.close, color: AppColors.parchment),
+                  ),
+                ],
               ),
             ),
-          Container(
-            width: double.infinity,
-            height: 92,
-            color: const Color(0x12F5EAD6),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            child: ListView(
-              controller: _scroll,
-              children: [
-                for (final l in _lines)
-                  Text(l, style: AppText.body(14, color: const Color(0xFFD4C5A0), italic: true)),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            child: Row(
-              children: [
-                _tab('BUY', !_selling, () => setState(() => _selling = false)),
-                const SizedBox(width: 8),
-                _tab('SELL', _selling, () => setState(() => _selling = true)),
-                if (talk != null) ...[
-                  const SizedBox(width: 8),
-                  _tab('TALK', false, () => c.openSceneDialogue(talk)),
+            if (Shops.hasDiscount(g))
+              Container(
+                width: double.infinity,
+                color: AppColors.inkLight,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(
+                  "Merchant's Ring — prices reduced 20%",
+                  textAlign: TextAlign.center,
+                  style: AppText.body(13, color: AppColors.gold, italic: true),
+                ),
+              ),
+            Container(
+              width: double.infinity,
+              height: 92,
+              color: const Color(0x12F5EAD6),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: ListView(
+                controller: _scroll,
+                children: [
+                  for (final l in _lines)
+                    Text(l, style: AppText.body(14, color: const Color(0xFFD4C5A0), italic: true)),
                 ],
-              ],
+              ),
             ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              children: _selling
-                  ? [
-                      if (sellable.isEmpty) _empty('You have nothing worth selling.'),
-                      for (final (item, def) in sellable)
-                        _row(
-                          def,
-                          '${def.salePrice} gold',
-                          'SELL',
-                          () => _sell(def),
-                          suffix: [
-                            if (item.quantity > 1) '×${item.quantity}',
-                            if (item.isEquipped) 'equipped',
-                          ].join(' · '),
-                        ),
-                    ]
-                  : [
-                      for (final o in Shops.offers(g))
-                        _row(
-                          o.def,
-                          '${o.price} gold',
-                          o.remaining == 0
-                              ? 'SOLD OUT'
-                              : g.gold < o.price
-                              ? 'NO GOLD'
-                              : 'BUY',
-                          o.remaining > 0 && g.gold >= o.price ? () => _buy(o.def.id) : null,
-                          suffix: '${o.remaining} left',
-                        ),
-                    ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Row(
+                children: [
+                  _tab('BUY', !_selling, () => setState(() => _selling = false)),
+                  const SizedBox(width: 8),
+                  _tab('SELL', _selling, () => setState(() => _selling = true)),
+                  if (talk != null) ...[
+                    const SizedBox(width: 8),
+                    _tab('TALK', false, () => c.openSceneDialogue(talk)),
+                  ],
+                ],
+              ),
             ),
-          ),
-        ],
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                children: _selling
+                    ? [
+                        if (sellable.isEmpty) _empty('You have nothing worth selling.'),
+                        for (final (item, def) in sellable)
+                          _row(
+                            def,
+                            '${def.salePrice} gold',
+                            'SELL',
+                            () => _sell(def),
+                            suffix: [
+                              if (item.quantity > 1) '×${item.quantity}',
+                              if (item.isEquipped) 'equipped',
+                            ].join(' · '),
+                          ),
+                      ]
+                    : [
+                        for (final o in Shops.offers(g))
+                          _row(
+                            o.def,
+                            '${o.price} gold',
+                            o.remaining == 0
+                                ? 'SOLD OUT'
+                                : g.gold < o.price
+                                ? 'NO GOLD'
+                                : 'BUY',
+                            o.remaining > 0 && g.gold >= o.price ? () => _buy(o.def.id) : null,
+                            suffix: '${o.remaining} left',
+                          ),
+                      ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -260,7 +281,8 @@ class _MerchantScreenState extends State<MerchantScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: AppColors.inkLight,
+        // Slightly see-through so the shop sketch shows behind the stock.
+        color: AppColors.inkLight.withValues(alpha: 0.85),
         border: Border.all(color: AppColors.parchDeep),
         borderRadius: BorderRadius.circular(2),
       ),
@@ -352,51 +374,55 @@ class InnScreen extends StatelessWidget {
     );
     return ColoredBox(
       color: AppColors.parchment,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'THE INN',
-                      style: AppText.display(10, color: AppColors.mist, spacing: 1.5),
-                    ),
-                    Text(
-                      GameData.instance.location(c.game.locationId).name,
-                      style: AppText.display(18, bold: true),
-                    ),
-                    Text(
-                      'Warm beds and cold ale await weary travelers.',
-                      style: AppText.body(14, color: AppColors.mist, italic: true),
-                    ),
-                  ],
+      child: _interior(
+        'inn',
+        0.22,
+        ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'THE INN',
+                        style: AppText.display(10, color: AppColors.mistDark, spacing: 1.5),
+                      ),
+                      Text(
+                        GameData.instance.location(c.game.locationId).name,
+                        style: AppText.display(18, bold: true),
+                      ),
+                      Text(
+                        'Warm beds and cold ale await weary travelers.',
+                        style: AppText.body(14, color: AppColors.mistDark, italic: true),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Back to the road',
-                onPressed: c.backToRoad,
-                icon: const Icon(Icons.close, color: AppColors.ink),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          card(
-            'REST',
-            '+25 HP · +15 morale · ${GameBalance.innGoldCost} gold · ½ food · one day. You may hear a rumor.',
-            canRest ? () => c.submit(const TurnAction.rest(atInn: true)) : null,
-            hint: canRest ? null : 'You need at least ${GameBalance.innGoldCost} gold.',
-          ),
-          if (talk != null)
-            card(
-              'TAVERN TALK',
-              'Listen to talk from the common room',
-              () => c.openSceneDialogue(talk),
+                IconButton(
+                  tooltip: 'Back to the road',
+                  onPressed: c.backToRoad,
+                  icon: const Icon(Icons.close, color: AppColors.ink),
+                ),
+              ],
             ),
-        ],
+            const SizedBox(height: 16),
+            card(
+              'REST',
+              '+25 HP · +15 morale · ${GameBalance.innGoldCost} gold · ½ food · one day. You may hear a rumor.',
+              canRest ? () => c.submit(const TurnAction.rest(atInn: true)) : null,
+              hint: canRest ? null : 'You need at least ${GameBalance.innGoldCost} gold.',
+            ),
+            if (talk != null)
+              card(
+                'TAVERN TALK',
+                'Listen to talk from the common room',
+                () => c.openSceneDialogue(talk),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -18,16 +18,16 @@ import 'sheets.dart';
 /// which part of the (wide) image shows, so neighbouring stops reuse one image
 /// without looking identical.
 const _locationBackdrops = <int, (String, Alignment)>{
-  1: ('assets/images/backgrounds/market_street.png', Alignment.centerRight),
-  2: ('assets/images/backgrounds/market_street.png', Alignment.center),
-  3: ('assets/images/backgrounds/oak_hills_camp.png', Alignment.center),
-  4: ('assets/images/backgrounds/farm_village.png', Alignment.center),
-  5: ('assets/images/backgrounds/pasture_tavern.png', Alignment.centerLeft),
-  6: ('assets/images/backgrounds/pasture_tavern.png', Alignment.centerRight),
-  7: ('assets/images/backgrounds/cornfield_milemarker.png', Alignment.centerRight),
-  8: ('assets/images/backgrounds/cornfield_milemarker.png', Alignment.centerLeft),
-  9: ('assets/images/backgrounds/hilltop_city.png', Alignment.centerRight),
-  10: ('assets/images/backgrounds/hilltop_city.png', Alignment.centerLeft),
+  1: ('assets/images/backgrounds/market_street.jpg', Alignment.centerRight),
+  2: ('assets/images/backgrounds/market_street.jpg', Alignment.center),
+  3: ('assets/images/backgrounds/oak_hills_camp.jpg', Alignment.center),
+  4: ('assets/images/backgrounds/farm_village.jpg', Alignment.center),
+  5: ('assets/images/backgrounds/pasture_tavern.jpg', Alignment.centerLeft),
+  6: ('assets/images/backgrounds/pasture_tavern.jpg', Alignment.centerRight),
+  7: ('assets/images/backgrounds/cornfield_milemarker.jpg', Alignment.centerRight),
+  8: ('assets/images/backgrounds/cornfield_milemarker.jpg', Alignment.centerLeft),
+  9: ('assets/images/backgrounds/hilltop_city.jpg', Alignment.centerRight),
+  10: ('assets/images/backgrounds/hilltop_city.jpg', Alignment.centerLeft),
 };
 
 enum _Seg { previous, arrival, details, text, random, travel, cue, acted }

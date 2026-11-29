@@ -59,7 +59,7 @@ class _TitleScreenState extends State<TitleScreen> {
                           label: '100 Days to Save the World',
                           image: true,
                           child: Image.asset(
-                            'assets/branding/splash_emblem.png',
+                            'assets/branding/title_emblem.webp',
                             key: const ValueKey('title-emblem'),
                             width: 220,
                             height: 220,

@@ -29,7 +29,7 @@ const _focus = {'thralls': Alignment(0, 0.3)};
 
 /// Asset path of the art for [enemyId], or null when it has none yet.
 String? enemyArtPath(String enemyId) => switch (_enemyArt[enemyId]) {
-  final file? => 'assets/images/enemies/$file.png',
+  final file? => 'assets/images/enemies/$file.jpg',
   null => null,
 };
 
