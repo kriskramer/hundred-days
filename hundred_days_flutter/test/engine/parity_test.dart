@@ -104,8 +104,8 @@ void main() {
 
   test('scaled enemy stats match TS buildEnemyCombatant', () {
     final list = (fx['enemies'] as List).cast<Map<String, dynamic>>();
-    // The fixture predates the six newer foes (quest and theft), which have no TS
-    // counterpart; every other enemy has 5 samples.
+    // The fixture predates the newer foes (quest, theft and the Flutter-only
+    // roamers), which have no TS counterpart; every other enemy has 5 samples.
     const newFoes = {
       'alpha_dog',
       'wegums_courier',
@@ -113,9 +113,19 @@ void main() {
       'highwaymen',
       'town_guard',
       'angry_mark',
+      'wild_boars',
+      'cutpurses',
+      'cave_bears',
+      'harpies',
+      'trolls',
+      'ghouls',
+      'cultists',
+      'skeleton_warriors',
+      'shadow_hounds',
+      'ash_horrors',
     };
     final questOnly = GameData.instance.enemies.where((e) => newFoes.contains(e.id)).length;
-    expect(questOnly, 6);
+    expect(questOnly, newFoes.length);
     expect(list.length, (GameData.instance.enemies.length - questOnly) * 5);
     var compared = 0;
     for (final e in list) {

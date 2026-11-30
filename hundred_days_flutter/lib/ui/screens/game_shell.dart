@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/game_data.dart';
 import '../../engine/balance.dart';
+import '../../engine/combat_engine.dart';
 import '../../engine/models.dart';
 import '../../engine/narrative.dart';
 import '../../engine/rules.dart';
@@ -261,7 +262,10 @@ class _FightAlert extends StatelessWidget {
         : event != null
         ? ('To Arms!', 'ENTER COMBAT')
         : ('Engage Enemy', 'ENTER COMBAT');
-    final place = GameData.instance.location(c.game.locationId).name;
+    final place = GameData.instance.location(Rules.here(c.game)).name;
+    final foes = event == null && !boss
+        ? Encounters.odds(c.game)
+        : const <({EnemyDefinition enemy, double chance})>[];
     final edges = boss
         ? Rules.advantagesAgainst(c.game, c.game.locationId)
         : const <BossAdvantage>[];
@@ -325,6 +329,41 @@ class _FightAlert extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppText.body(14, color: AppColors.danger, italic: true),
                 ),
+              ],
+              if (foes.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text(
+                  'WHAT MAY BE WAITING',
+                  style: AppText.display(10, color: AppColors.goldLight, spacing: 1.5),
+                ),
+                const SizedBox(height: 6),
+                for (final f in foes)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            f.enemy.name,
+                            style: AppText.body(15, color: AppColors.parchment),
+                          ),
+                        ),
+                        Text(
+                          '${(f.chance * 100).round()}%',
+                          style: AppText.display(13, color: AppColors.goldLight, bold: true),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (foes.length > 1 && foes.fold(0.0, (s, f) => s + f.chance) > 1.001)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      'Two kinds may come at once.',
+                      textAlign: TextAlign.center,
+                      style: AppText.body(13, color: AppColors.mistLight, italic: true),
+                    ),
+                  ),
               ],
               const SizedBox(height: 20),
               SizedBox(

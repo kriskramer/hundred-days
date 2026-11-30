@@ -187,6 +187,66 @@ class HealCompanion extends HealTarget {
 
 /// Chooses who the player fights in a given context.
 abstract final class Encounters {
+  /// For a fight the player picks here (no event): each enemy type that may
+  /// answer, with the chance (0..1) it is among the foes. Mirrors [build].
+  /// Chances can add up to more than 1, since two kinds may come together.
+  static List<({EnemyDefinition enemy, double chance})> odds(GameState g) {
+    final data = GameData.instance;
+    final loc = Rules.here(g);
+    final chance = <String, double>{};
+
+    final elite = Rules.eliteHere(g);
+    final boss = Rules.bossNearby(g) ? data.enemy(Bosses.enemyByLocation[loc] ?? '') : null;
+    final eliteDef = elite != null && !g.clearedLocations.contains(loc)
+        ? data.enemyByIdOrName(elite.enemyType)
+        : null;
+    if ((boss ?? eliteDef) case final EnemyDefinition def) {
+      return [(enemy: def, chance: 1.0)];
+    }
+
+    final mobs = data.location(loc).mobs.where((m) => !m.isCompanion).toList();
+    final hostile = mobs.where((m) => m.aggroPct > 0).toList()
+      ..sort((a, b) => b.aggroPct.compareTo(a.aggroPct));
+    if (hostile.isNotEmpty) {
+      // Each mob rolls in turn; the first two that answer come. If none do,
+      // the most aggressive comes alone. Walk every outcome.
+      void walk(int i, int taken, double p) {
+        if (p == 0) return;
+        if (taken == 2 || i == mobs.length) {
+          if (taken == 0) chance.update(hostile.first.enemyId, (v) => v + p, ifAbsent: () => p);
+          return;
+        }
+        final hit = (mobs[i].aggroPct / 100).clamp(0.0, 1.0);
+        chance.update(mobs[i].enemyId, (v) => v + p * hit, ifAbsent: () => p * hit);
+        walk(i + 1, taken + 1, p * hit);
+        walk(i + 1, taken, p * (1 - hit));
+      }
+
+      walk(0, 0, 1);
+    } else {
+      final native =
+          data.enemies
+              .where(
+                (e) =>
+                    !e.isBoss &&
+                    !e.tags.contains('quest_boss') &&
+                    !e.tags.contains('no_roam') &&
+                    e.minLocationId <= loc,
+              )
+              .toList()
+            ..sort((a, b) => b.minLocationId.compareTo(a.minLocationId));
+      final pool = native.take(3).toList();
+      for (final e in pool) {
+        chance.update(e.id, (v) => v + 1 / pool.length, ifAbsent: () => 1 / pool.length);
+      }
+    }
+    return [
+      for (final MapEntry(:key, :value) in chance.entries)
+        if (data.enemyByIdOrName(key) case final EnemyDefinition def)
+          (enemy: def, chance: math.min(1.0, value)),
+    ]..sort((a, b) => b.chance.compareTo(a.chance));
+  }
+
   static List<EnemyCombatant> build(GameState g, GameEvent? event, double Function() rng) {
     final data = GameData.instance;
     final loc = Rules.here(g);

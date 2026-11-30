@@ -262,7 +262,8 @@ class _RoadScreenState extends State<RoadScreen> {
                       children: [
                         for (var i = 0; i < _segments.length && i <= _revealed; i++)
                           _segmentView(_segments[i], i),
-                        if (boss || danger || npcs.isNotEmpty) _badges(boss, danger, npcs.isNotEmpty),
+                        if (boss || danger || npcs.isNotEmpty)
+                          _badges(boss, danger, npcs.isNotEmpty),
                         const SizedBox(height: 16),
                         if (npcs.isNotEmpty && !boss) ...[
                           const SectionHeader(
@@ -284,15 +285,19 @@ class _RoadScreenState extends State<RoadScreen> {
                           ]),
                           const SizedBox(height: 8),
                         ],
-                        const SectionHeader('Actions', sub: 'Choose wisely', labelColor: AppColors.mistDark),
+                        const SectionHeader(
+                          'Actions',
+                          sub: 'Choose wisely',
+                          labelColor: AppColors.mistDark,
+                        ),
                         TileGrid(_actions(context, danger, boss)),
                         if (g.companions.isNotEmpty) ...[
                           const SizedBox(height: 12),
                           const SectionHeader(
-                        'Companions',
-                        sub: 'Tap to talk · hold for details',
-                        labelColor: AppColors.mistDark,
-                      ),
+                            'Companions',
+                            sub: 'Tap to talk · hold for details',
+                            labelColor: AppColors.mistDark,
+                          ),
                           SizedBox(
                             height: 96,
                             child: ListView.separated(
@@ -394,7 +399,7 @@ class _RoadScreenState extends State<RoadScreen> {
             trigger: g.locationId,
             onStart: true,
             child: TagChip(
-              g.runLayout.eliteAt(g.locationId) != null ? 'ELITE FOE' : 'DANGER',
+              Rules.eliteHere(g) != null ? 'ELITE FOE' : 'DANGER',
               color: const Color(0xFF5A0C0C),
               background: const Color(0xFFF5C2C2),
               border: AppColors.bloodLight,

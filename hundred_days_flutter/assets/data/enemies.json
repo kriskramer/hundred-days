@@ -573,6 +573,493 @@
     "isBoss": false
   },
   {
+    "id": "wild_boars",
+    "name": "Wild Boars",
+    "description": "Bristling, short-tempered, and built like a battering ram.",
+    "baseHP": 18,
+    "baseAttack": 6,
+    "baseDefense": 3,
+    "baseSpeed": 5,
+    "behavior": "aggressive",
+    "minLocationId": 4,
+    "scaleFactor": 1.1,
+    "abilities": [
+      {
+        "id": "gore",
+        "name": "Gore",
+        "probability": 0.3,
+        "damageMultiplier": 1.5
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": true,
+    "immuneToFlee": false,
+    "physicalResistance": 0,
+    "moraleDamageOnSight": 0,
+    "xpReward": 10,
+    "goldReward": 0,
+    "foodReward": 3,
+    "encounterTexts": [
+      "Something crashes through the undergrowth. A boar, tusks lowered, does not slow down.",
+      "You hear snorting from the thicket. Then you see the tusks.",
+      "A sow and her grown litter block the path, and they've decided you're the problem."
+    ],
+    "defeatText": "The boar crashes to the ground. Supper, at least.",
+    "victoryText": "A tusk finds the soft part of your leg. You don't get up.",
+    "tags": [
+      "beast"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "cutpurses",
+    "name": "Cutpurses",
+    "description": "Quick hands, quicker feet. They'd rather rob you than fight you.",
+    "baseHP": 14,
+    "baseAttack": 6,
+    "baseDefense": 2,
+    "baseSpeed": 9,
+    "behavior": "opportunist",
+    "minLocationId": 7,
+    "scaleFactor": 1.1,
+    "abilities": [
+      {
+        "id": "lift_purse",
+        "name": "Lift Purse",
+        "probability": 0.4,
+        "damageMultiplier": 0.6,
+        "specialEffect": "steal_gold",
+        "effectMagnitude": 6
+      },
+      {
+        "id": "dirty_trick",
+        "name": "Dirty Trick",
+        "probability": 0.15,
+        "damageMultiplier": 0,
+        "specialEffect": "stun"
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": false,
+    "immuneToFlee": false,
+    "physicalResistance": 0,
+    "moraleDamageOnSight": 1,
+    "xpReward": 10,
+    "goldReward": 4,
+    "foodReward": 0,
+    "encounterTexts": [
+      "A friendly stranger falls into step beside you. His hand is already in your pack.",
+      "Two ragged figures step out of the ditch, knives held low and grins held high.",
+      "\"Spare a coin, traveller?\" one asks, as another circles behind you."
+    ],
+    "defeatText": "The cutpurses scatter, cursing your reflexes.",
+    "victoryText": "You wake in the ditch, lighter by everything you owned.",
+    "tags": [
+      "humanoid"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "cave_bears",
+    "name": "Cave Bears",
+    "description": "Massive and territorial. A single swipe can end a journey.",
+    "baseHP": 36,
+    "baseAttack": 11,
+    "baseDefense": 5,
+    "baseSpeed": 4,
+    "behavior": "aggressive",
+    "minLocationId": 15,
+    "scaleFactor": 1.15,
+    "abilities": [
+      {
+        "id": "maul",
+        "name": "Maul",
+        "probability": 0.3,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "bear_roar",
+        "name": "Roar",
+        "probability": 0.15,
+        "damageMultiplier": 0,
+        "specialEffect": "terrify"
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": true,
+    "immuneToFlee": false,
+    "physicalResistance": 0,
+    "moraleDamageOnSight": 3,
+    "xpReward": 26,
+    "goldReward": 0,
+    "foodReward": 4,
+    "encounterTexts": [
+      "A shape the size of a cart rises on its hind legs and roars.",
+      "The cave you were about to shelter in is already occupied.",
+      "Fresh claw marks score the trees, head high. Then higher. Then the bear arrives."
+    ],
+    "defeatText": "The bear sags to the ground with a final huff.",
+    "victoryText": "The bear is done with you long before you're done with it.",
+    "tags": [
+      "beast"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "harpies",
+    "name": "Harpies",
+    "description": "Shrieking winged scavengers that dive for food and eyes alike.",
+    "baseHP": 22,
+    "baseAttack": 10,
+    "baseDefense": 3,
+    "baseSpeed": 11,
+    "behavior": "opportunist",
+    "minLocationId": 24,
+    "scaleFactor": 1.15,
+    "abilities": [
+      {
+        "id": "screech",
+        "name": "Screech",
+        "probability": 0.25,
+        "damageMultiplier": 0,
+        "specialEffect": "morale_damage",
+        "effectMagnitude": 3
+      },
+      {
+        "id": "snatch",
+        "name": "Snatch",
+        "probability": 0.25,
+        "damageMultiplier": 0.8,
+        "specialEffect": "steal_food",
+        "effectMagnitude": 2
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": true,
+    "immuneToFlee": false,
+    "physicalResistance": 0,
+    "moraleDamageOnSight": 3,
+    "xpReward": 20,
+    "goldReward": 0,
+    "foodReward": 0,
+    "encounterTexts": [
+      "A shriek splits the air. Shapes with wings and far too many teeth dive from the crags.",
+      "Something big circles overhead, then folds its wings and drops.",
+      "Feathers, bones and a terrible smell. You've walked into a harpy roost."
+    ],
+    "defeatText": "The last harpy flaps away, screaming abuse.",
+    "victoryText": "The harpies pick you clean and leave the rest for the crows.",
+    "tags": [
+      "beast"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "trolls",
+    "name": "Trolls",
+    "description": "Hulking, hungry, and alarmingly quick to knit their wounds closed.",
+    "baseHP": 52,
+    "baseAttack": 16,
+    "baseDefense": 9,
+    "baseSpeed": 3,
+    "behavior": "aggressive",
+    "minLocationId": 38,
+    "scaleFactor": 1.25,
+    "abilities": [
+      {
+        "id": "troll_club",
+        "name": "Club",
+        "probability": 0.2,
+        "damageMultiplier": 1.5
+      },
+      {
+        "id": "gnaw",
+        "name": "Gnaw",
+        "probability": 0.3,
+        "damageMultiplier": 1.2,
+        "specialEffect": "drain_health"
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": true,
+    "immuneToFlee": false,
+    "physicalResistance": 0,
+    "moraleDamageOnSight": 6,
+    "xpReward": 34,
+    "goldReward": 4,
+    "foodReward": 0,
+    "encounterTexts": [
+      "A bridge. A toll. A troll who doesn't take coin.",
+      "What you took for a boulder stands up and sniffs the air.",
+      "The troll grins with a mouth full of broken teeth and opens its arms wide."
+    ],
+    "defeatText": "The troll topples like a felled oak. Its wounds stop closing at last.",
+    "victoryText": "The troll drags you back under its bridge.",
+    "tags": [
+      "giant"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "ghouls",
+    "name": "Ghouls",
+    "description": "Corpse-eaters with a paralysing touch. They are always hungry.",
+    "baseHP": 44,
+    "baseAttack": 16,
+    "baseDefense": 7,
+    "baseSpeed": 6,
+    "behavior": "undead",
+    "minLocationId": 52,
+    "scaleFactor": 1.2,
+    "abilities": [
+      {
+        "id": "paralytic_claw",
+        "name": "Paralytic Claw",
+        "probability": 0.25,
+        "damageMultiplier": 0.8,
+        "specialEffect": "stun"
+      },
+      {
+        "id": "feed",
+        "name": "Feed",
+        "probability": 0.25,
+        "damageMultiplier": 1.2,
+        "specialEffect": "drain_health"
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": true,
+    "immuneToFlee": false,
+    "physicalResistance": 0.1,
+    "moraleDamageOnSight": 8,
+    "xpReward": 32,
+    "goldReward": 0,
+    "foodReward": 0,
+    "encounterTexts": [
+      "Hunched figures rise from a freshly dug grave. They were not burying anything.",
+      "A smell of rot, then the clicking of teeth from every side.",
+      "Something on all fours lopes out of the barrow-field toward you."
+    ],
+    "defeatText": "The ghoul collapses into a heap of grave-dirt and bone.",
+    "victoryText": "The ghouls feed. You are no longer in a position to object.",
+    "tags": [
+      "undead"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "cultists",
+    "name": "Cultists",
+    "description": "Hollow-eyed followers of Roachak, eager to make an offering of you.",
+    "baseHP": 46,
+    "baseAttack": 18,
+    "baseDefense": 9,
+    "baseSpeed": 6,
+    "behavior": "aggressive",
+    "minLocationId": 58,
+    "scaleFactor": 1.25,
+    "abilities": [
+      {
+        "id": "sacrificial_knife",
+        "name": "Sacrificial Knife",
+        "probability": 0.25,
+        "damageMultiplier": 1.4
+      },
+      {
+        "id": "dark_hymn",
+        "name": "Dark Hymn",
+        "probability": 0.2,
+        "damageMultiplier": 0,
+        "specialEffect": "morale_damage",
+        "effectMagnitude": 4
+      },
+      {
+        "id": "blight_curse",
+        "name": "Blight Curse",
+        "probability": 0.1,
+        "damageMultiplier": 0,
+        "specialEffect": "terrify"
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": true,
+    "immuneToFlee": false,
+    "physicalResistance": 0,
+    "moraleDamageOnSight": 5,
+    "xpReward": 34,
+    "goldReward": 15,
+    "foodReward": 1,
+    "encounterTexts": [
+      "Robed figures chant around a blackened altar. The chanting stops when they see you.",
+      "\"The Master sees you,\" whispers a woman in a crimson hood. Her friends draw curved knives.",
+      "A procession crosses the road ahead, carrying something that's still moving. They turn toward you."
+    ],
+    "defeatText": "The last cultist falls, still muttering his master's name.",
+    "victoryText": "Your body ends up on the altar after all.",
+    "tags": [
+      "humanoid"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "skeleton_warriors",
+    "name": "Skeleton Warriors",
+    "description": "Long-dead soldiers still marching to a war that ended centuries ago.",
+    "baseHP": 54,
+    "baseAttack": 19,
+    "baseDefense": 12,
+    "baseSpeed": 5,
+    "behavior": "undead",
+    "minLocationId": 70,
+    "scaleFactor": 1.25,
+    "abilities": [
+      {
+        "id": "rusted_blade",
+        "name": "Rusted Blade",
+        "probability": 0.25,
+        "damageMultiplier": 1.3
+      },
+      {
+        "id": "bone_shield",
+        "name": "Shield Bash",
+        "probability": 0.15,
+        "damageMultiplier": 0.7,
+        "specialEffect": "stun"
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": true,
+    "immuneToFlee": false,
+    "physicalResistance": 0.3,
+    "moraleDamageOnSight": 6,
+    "xpReward": 38,
+    "goldReward": 6,
+    "foodReward": 0,
+    "encounterTexts": [
+      "Bones rattle up out of the ash in neat ranks, rusted blades raised.",
+      "An old battlefield. The dead here have not finished fighting.",
+      "A skeletal sentry turns its empty helm toward you and levels its spear."
+    ],
+    "defeatText": "The skeleton clatters apart. The bones stay still this time.",
+    "victoryText": "You join the ranks of the marching dead.",
+    "tags": [
+      "undead"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "shadow_hounds",
+    "name": "Shadow Hounds",
+    "description": "Black dogs of smoke and hunger that run in silent packs.",
+    "baseHP": 56,
+    "baseAttack": 22,
+    "baseDefense": 10,
+    "baseSpeed": 10,
+    "behavior": "pack",
+    "minLocationId": 88,
+    "scaleFactor": 1.25,
+    "abilities": [
+      {
+        "id": "shadow_bite",
+        "name": "Shadow Bite",
+        "probability": 0.25,
+        "damageMultiplier": 1.1,
+        "specialEffect": "drain_health"
+      },
+      {
+        "id": "silent_call",
+        "name": "Silent Call",
+        "probability": 0.2,
+        "damageMultiplier": 0.8,
+        "specialEffect": "pack_call"
+      }
+    ],
+    "packCallSpawnId": "shadow_hounds",
+    "packCallSpawnMaxPerCombat": 1,
+    "immuneToNegotiate": true,
+    "immuneToFlee": false,
+    "physicalResistance": 0.2,
+    "moraleDamageOnSight": 8,
+    "xpReward": 42,
+    "goldReward": 0,
+    "foodReward": 0,
+    "encounterTexts": [
+      "Eyes like coals in the dark. Then more of them. They make no sound at all.",
+      "Your own shadow seems to stretch. Then it splits off, and it has teeth.",
+      "The light dims. Something black and four-legged pads out of the gloom."
+    ],
+    "defeatText": "The hound dissolves into smoke and is gone.",
+    "victoryText": "The hounds close in, and the dark swallows you.",
+    "tags": [
+      "beast",
+      "spectral"
+    ],
+    "isBoss": false
+  },
+  {
+    "id": "ash_horrors",
+    "name": "Ash Horrors",
+    "description": "Hulking things of cinder and bone, born from the Blasted Lands themselves.",
+    "baseHP": 90,
+    "baseAttack": 26,
+    "baseDefense": 18,
+    "baseSpeed": 3,
+    "behavior": "aggressive",
+    "minLocationId": 107,
+    "scaleFactor": 1.2,
+    "abilities": [
+      {
+        "id": "cinder_slam",
+        "name": "Cinder Slam",
+        "probability": 0.25,
+        "damageMultiplier": 1.6
+      },
+      {
+        "id": "choking_ash",
+        "name": "Choking Ash",
+        "probability": 0.2,
+        "damageMultiplier": 0,
+        "specialEffect": "morale_damage",
+        "effectMagnitude": 5
+      },
+      {
+        "id": "horror_howl",
+        "name": "Dreadful Howl",
+        "probability": 0.1,
+        "damageMultiplier": 0,
+        "specialEffect": "terrify"
+      }
+    ],
+    "packCallSpawnId": null,
+    "packCallSpawnMaxPerCombat": null,
+    "immuneToNegotiate": true,
+    "immuneToFlee": false,
+    "physicalResistance": 0.2,
+    "moraleDamageOnSight": 10,
+    "xpReward": 52,
+    "goldReward": 0,
+    "foodReward": 0,
+    "encounterTexts": [
+      "The ash drift ahead of you rises, and keeps rising, until it has a shape.",
+      "Embers glow inside a walking mound of bone and soot. It turns toward the warmth of you.",
+      "The ground cracks. A burning hand claws its way out."
+    ],
+    "defeatText": "The horror crumbles into a heap of cooling cinders.",
+    "victoryText": "You become one more layer of ash on the Blasted Lands.",
+    "tags": [
+      "giant"
+    ],
+    "isBoss": false
+  },
+  {
     "id": "white_horseman",
     "name": "The White Horseman",
     "description": "One of Roachak's heralds. It has been following you.",

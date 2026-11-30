@@ -265,7 +265,7 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "bandits",
+          "enemyId": "cutpurses",
           "aggroPct": 20
         }
       ],
@@ -289,7 +289,7 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "wild_dogs",
+          "enemyId": "wild_boars",
           "aggroPct": 15
         }
       ],
@@ -352,7 +352,7 @@
           "aggroPct": 20
         },
         {
-          "enemyId": "bandits",
+          "enemyId": "cutpurses",
           "aggroPct": 15
         }
       ],
@@ -376,7 +376,7 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "wild_dogs",
+          "enemyId": "wild_boars",
           "aggroPct": 20
         },
         {
@@ -516,7 +516,7 @@
           "aggroPct": 20
         },
         {
-          "enemyId": "wolves",
+          "enemyId": "cave_bears",
           "aggroPct": 15
         }
       ],
@@ -625,7 +625,7 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "wolves",
+          "enemyId": "cave_bears",
           "aggroPct": 20
         },
         {
@@ -765,7 +765,7 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "wolves",
+          "enemyId": "harpies",
           "aggroPct": 20
         },
         {
@@ -797,7 +797,7 @@
           "aggroPct": 25
         },
         {
-          "enemyId": "goblins",
+          "enemyId": "harpies",
           "aggroPct": 20
         }
       ],
@@ -1210,7 +1210,7 @@
           "aggroPct": 30
         },
         {
-          "enemyId": "bandits",
+          "enemyId": "trolls",
           "aggroPct": 25
         }
       ],
@@ -1320,7 +1320,7 @@
       "hasShop": false,
       "mobs": [
         {
-          "enemyId": "orcs",
+          "enemyId": "trolls",
           "aggroPct": 30
         },
         {
@@ -1560,7 +1560,7 @@
           "aggroPct": 30
         },
         {
-          "enemyId": "wolves",
+          "enemyId": "ghouls",
           "aggroPct": 25
         }
       ],
@@ -1588,7 +1588,7 @@
           "aggroPct": 35
         },
         {
-          "enemyId": "wolves",
+          "enemyId": "ghouls",
           "aggroPct": 25
         },
         {
@@ -1738,7 +1738,7 @@
           "aggroPct": 25
         },
         {
-          "enemyId": "orcs",
+          "enemyId": "cultists",
           "aggroPct": 30
         }
       ],
@@ -1824,7 +1824,7 @@
           "aggroPct": 35
         },
         {
-          "enemyId": "orcs",
+          "enemyId": "ghouls",
           "aggroPct": 35
         }
       ],
@@ -1888,7 +1888,7 @@
           "aggroPct": 20
         },
         {
-          "enemyId": "orcs",
+          "enemyId": "cultists",
           "aggroPct": 25
         }
       ],
@@ -1912,7 +1912,7 @@
       "hasShop": true,
       "mobs": [
         {
-          "enemyId": "bandits",
+          "enemyId": "cultists",
           "aggroPct": 15
         },
         {
@@ -2154,7 +2154,7 @@
           "aggroPct": 40
         },
         {
-          "enemyId": "wraiths",
+          "enemyId": "skeleton_warriors",
           "aggroPct": 35
         }
       ],
@@ -2342,7 +2342,7 @@
           "aggroPct": 35
         },
         {
-          "enemyId": "zombies",
+          "enemyId": "skeleton_warriors",
           "aggroPct": 30
         }
       ],
@@ -2466,7 +2466,7 @@
           "aggroPct": 35
         },
         {
-          "enemyId": "ogres",
+          "enemyId": "skeleton_warriors",
           "aggroPct": 30
         }
       ],
@@ -2648,7 +2648,7 @@
           "aggroPct": 35
         },
         {
-          "enemyId": "wraiths",
+          "enemyId": "shadow_hounds",
           "aggroPct": 40
         }
       ],
@@ -2888,7 +2888,7 @@
           "aggroPct": 50
         },
         {
-          "enemyId": "wraiths",
+          "enemyId": "shadow_hounds",
           "aggroPct": 40
         }
       ],
@@ -3057,7 +3057,7 @@
           "aggroPct": 50
         },
         {
-          "enemyId": "wraiths",
+          "enemyId": "shadow_hounds",
           "aggroPct": 45
         }
       ],
@@ -3279,7 +3279,7 @@
           "aggroPct": 60
         },
         {
-          "enemyId": "wraiths",
+          "enemyId": "ash_horrors",
           "aggroPct": 55
         }
       ],
@@ -3439,7 +3439,7 @@
           "aggroPct": 65
         },
         {
-          "enemyId": "thralls",
+          "enemyId": "ash_horrors",
           "aggroPct": 65
         }
       ],
@@ -3545,7 +3545,7 @@
           "aggroPct": 70
         },
         {
-          "enemyId": "wraiths",
+          "enemyId": "ash_horrors",
           "aggroPct": 65
         }
       ],

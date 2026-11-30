@@ -23,7 +23,7 @@ void main() {
   group('counts', () {
     test('content totals match the shipped game', () {
       expect(d.items.length, 28);
-      expect(d.enemies.length, 23);
+      expect(d.enemies.length, 33);
       expect(d.companions.length, 12);
       expect(d.dialogues.length, 234);
       expect(d.events.length, 38);
